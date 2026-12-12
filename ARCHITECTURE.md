@@ -1,0 +1,46 @@
+# Architecture
+
+Burrow has one application backend. Retrieval, ranking, provenance checks and persistence share a transaction boundary at the completed graph save. Language model serving runs in a separate process so the research workspace can operate while the model is offline.
+
+```mermaid
+flowchart LR
+    Web[React and React Flow] -->|HTTPS and authenticated SSE| API[FastAPI research workspace]
+    Web -->|Email sign-in| Auth[Supabase Auth]
+    API -->|Verify access token| Auth
+    API --> Search[Wikipedia or Exa]
+    API --> Rank[PyTorch MiniLM or lexical ranking]
+    Rank --> DB[(PostgreSQL and pgvector)]
+    API --> DB
+    API -->|OpenAI-compatible JSON schema| Local[vLLM on Metal or CUDA]
+    API -. optional hosted fallback .-> Hosted[OpenAI]
+    Mon[Prometheus] -->|Scrape| API
+    Mon -. private targets .-> Local
+    Monitor[Grafana] --> Mon
+```
+
+## From question to graph
+
+1. The browser submits a topic or an expansion and a request ID. FastAPI checks identity, ownership, depth, concurrency and the daily allowance. It returns a run ID and a session ID.
+2. The pipeline derives a bounded search query from the topic or selected concept. A 24-hour owner-scoped cache reuses passages for an exact normalized query and provider. Retrieval requests up to six documents. Source URLs must be HTTPS and every saved citation identifies both its URL and exact quoted text.
+3. MiniLM produces 384-dimensional embeddings with attention-masked mean pooling and L2 normalization. A bounded process cache reuses text vectors. PostgreSQL reuses revision-keyed passage vectors and orders the retrieved candidates by cosine distance. The lightweight local path uses token overlap when weights are absent.
+4. In model mode, FastAPI numbers source sentences, sends them as untrusted input and validates structured output against known identifiers. The local model selects a sentence, and the server copies that sentence into the explanation. Hosted explanations may paraphrase. The model can propose a label and relationship, so a valid citation alone does not establish that those claims follow from the text. The inspector exposes the original passage for review.
+5. The pipeline merges exact concept matches and, with embeddings enabled, merges labels at cosine similarity of at least 0.94. It emits graph previews and then saves a validated revision. The curated Webb collection uses the same graph validator and storage path in the full app.
+
+## Ownership and recovery
+
+In Supabase mode, FastAPI verifies the bearer token with Auth. Each database transaction selects `burrow_api` and sets transaction-local identity. The private `burrow` schema enforces row-level security and foreign keys across sessions, nodes, edges, passages and citations. A revision check prevents overlapping graph and sharing edits from silently overwriting each other. A share token grants read access to one map, travels in the URL fragment, and is sent to the API in a header. Revocation prevents subsequent reads. A reader can retain content already delivered.
+
+Local guest mode uses a browser-held random token and atomic file snapshots. Use one API worker with either store. SSE progress and event replay are process-local and retained for ten minutes after completion. The browser reconnects with `Last-Event-ID`. Completed research is durable. A process restart can interrupt an unfinished run and the user may need to resubmit it. Cancellation stops the application task. Upstream providers can already have processed the request.
+
+## Limits and operational signals
+
+| Control | Current setting |
+| --- | --- |
+| Active research | One run per owner, four globally |
+| Daily research reservations | 40 per owner, 200 across the application |
+| HTTP requests | 180 per minute per observed client address, per API process |
+| Graph and model bounds | 40 nodes, expansion through depth 3, 800 output tokens per model call |
+| Deadlines | 100 seconds per run, 50 seconds per inference attempt |
+| Fallback | Local model, optional authorized hosted model, then source excerpts |
+
+A search outage produces a visible failure if cached evidence is unavailable. Telemetry includes HTTP status and response-header latency, full research time, active work, cache results, provider failures and token counts. Configured unit prices produce token-cost estimates. Prometheus scrapes a token-protected API endpoint. Optional private vLLM and DCGM targets supply inference and GPU metrics. Short-query retrieval, a single API worker and bounded contexts keep the initial system inspectable. Multi-worker event replay, general semantic reuse of entire research results and provider billing reconciliation remain future work. [Monitoring configuration](infra/monitoring/)

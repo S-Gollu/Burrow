@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-12T08:10:55.586080+00:00",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "cpu": "arm64",
+  "python": "3.12.16",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "passages": 11,
+  "results": [
+    {
+      "ranker": "lexical",
+      "recall_at_3": 0.75,
+      "mrr": 0.80625,
+      "cases": [
+        {
+          "question": "What material on Webb's mirrors improves reflection of infrared light?",
+          "expected": "gold",
+          "rank": 1,
+          "latency_seconds": 0.00025
+        },
+        {
+          "question": "How far from Earth is the observatory's solar orbit in kilometers?",
+          "expected": "distance",
+          "rank": 4,
+          "latency_seconds": 0.00011
+        },
+        {
+          "question": "What insulating space separates the layers of the thermal shield?",
+          "expected": "sunshield",
+          "rank": 5,
+          "latency_seconds": 9e-05
+        },
+        {
+          "question": "Which instrument images wavelengths from 0.6 to 5 micrometers?",
+          "expected": "nircam",
+          "rank": 1,
+          "latency_seconds": 9e-05
+        },
+        {
+          "question": "Why use beryllium in a lightweight mirror?",
+          "expected": "beryllium",
+          "rank": 1,
+          "latency_seconds": 8e-05
+        },
+        {
+          "question": "How many hexagonal segments make the primary mirror?",
+          "expected": "mirrors",
+          "rank": 1,
+          "latency_seconds": 8e-05
+        },
+        {
+          "question": "Which nebula contains the Cosmic Cliffs star-forming region?",
+          "expected": "cliffs",
+          "rank": 1,
+          "latency_seconds": 9e-05
+        },
+        {
+          "question": "How many similar modules does the near-infrared camera contain?",
+          "expected": "camera",
+          "rank": 1,
+          "latency_seconds": 9e-05
+        }
+      ]
+    },
+    {
+      "ranker": "minilm",
+      "recall_at_3": 1,
+      "mrr": 1.0,
+      "cases": [
+        {
+          "question": "What material on Webb's mirrors improves reflection of infrared light?",
+          "expected": "gold",
+          "rank": 1,
+          "latency_seconds": 2.54448
+        },
+        {
+          "question": "How far from Earth is the observatory's solar orbit in kilometers?",
+          "expected": "distance",
+          "rank": 1,
+          "latency_seconds": 0.00387
+        },
+        {
+          "question": "What insulating space separates the layers of the thermal shield?",
+          "expected": "sunshield",
+          "rank": 1,
+          "latency_seconds": 0.00422
+        },
+        {
+          "question": "Which instrument images wavelengths from 0.6 to 5 micrometers?",
+          "expected": "nircam",
+          "rank": 1,
+          "latency_seconds": 0.00388
+        },
+        {
+          "question": "Why use beryllium in a lightweight mirror?",
+          "expected": "beryllium",
+          "rank": 1,
+          "latency_seconds": 0.0037
+        },
+        {
+          "question": "How many hexagonal segments make the primary mirror?",
+          "expected": "mirrors",
+          "rank": 1,
+          "latency_seconds": 0.0036
+        },
+        {
+          "question": "Which nebula contains the Cosmic Cliffs star-forming region?",
+          "expected": "cliffs",
+          "rank": 1,
+          "latency_seconds": 0.00363
+        },
+        {
+          "question": "How many similar modules does the near-infrared camera contain?",
+          "expected": "camera",
+          "rank": 1,
+          "latency_seconds": 0.00369
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+# Burrow
+
+Burrow turns a research question into an expandable map. Select a concept to read its explanation, inspect the passage it cites, or follow that concept into another search. Completed maps go into a private library and can be shared with a revocable read-only link.
+
+![Burrow showing the Webb observatory map and its cited field notes](docs/workspace.png)
+
+## Start locally
+
+Use Python 3.12 and Node.js 24 with npm. Run these commands from the repository root.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r apps/api/requirements.lock
+npm ci
+scripts/dev.sh
+```
+
+Open [the workspace](http://127.0.0.1:5173). Choose **New research** and enter a topic such as “plate tectonics.” The default uses public Wikipedia search and source excerpts. Live search requires internet access. Research history stays in `.burrow/state` and this browser holds the local workspace token. Clearing browser storage loses access to that guest library. API health is at [port 8000](http://127.0.0.1:8000/api/health).
+
+For a two-minute walkthrough, open [the Webb demo](http://127.0.0.1:5173/demo). Select **Segmented mirror**, inspect **Evidence**, then **Expand concept**. Use **List** for keyboard navigation or a narrow screen. The demo uses bundled NASA passages and runs entirely in the frontend. In the full workspace, start a Webb map through **New research** to try saving, reopening and sharing. Links created on localhost work only for readers who can reach that same server. The Cosmic Cliffs image is credited to NASA, ESA, CSA and STScI. [Image and science background](https://images.nasa.gov/details/carina_nebula)
+
+## Add semantic ranking and local inference
+
+`scripts/setup-embeddings.sh` installs PyTorch and downloads the pinned MiniLM weights. Restart `scripts/dev.sh` to enable semantic ranking automatically. Lexical ranking is available on a plain CPU installation.
+
+On an Apple Silicon Mac with a compatible macOS 15+ runtime, run `scripts/setup-metal.sh` once to install the separate vLLM environment and pinned 4-bit Qwen weights. Then run the following in separate terminals, stopping the initial dev server first.
+
+```sh
+scripts/serve-metal.sh
+```
+
+```sh
+BURROW_INFERENCE=vllm scripts/dev.sh
+```
+
+The inference endpoint listens on loopback port 8001. Concept details identify the method used. If inference fails, research can finish with cited source excerpts. Commercial adapters require separate cost authorization, authenticated storage, server-side keys and an explicit configuration change. [Configuration reference](.env.example)
+
+## Use Supabase Auth and PostgreSQL locally
+
+With a local Docker engine running, install the npm dependencies above, then run the following. The project-pinned Supabase CLI starts Auth, PostgreSQL and the local mail inbox. On an existing stack, the migration command applies pending migrations.
+
+```sh
+npx supabase start --exclude realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npx supabase migration up --local
+.venv/bin/python scripts/dev-supabase.py
+```
+
+Stop an existing native Burrow web/API process before starting the authenticated one. Sign in with a test email and open the link in [Mailpit](http://127.0.0.1:54324). The launcher takes public and server-only settings from local CLI status. The local development credentials and Mailpit are intended for loopback use. `PYTHONPATH=apps/api .venv/bin/python scripts/check-local-auth.py` checks local email verification, API identity and persistence. [Schema and migrations](supabase/migrations/)
+
+## Containers and monitoring
+
+```sh
+python3 scripts/init-monitoring.py
+docker compose --profile monitoring up -d --build --wait
+```
+
+Open [the containerized app](http://127.0.0.1:8080), [Prometheus](http://127.0.0.1:9090) or the [Grafana research dashboard](http://127.0.0.1:3000/d/burrow-research). Grafana's local admin password is in `.burrow/monitoring/grafana-password`. When running alongside the native API, prefix the Compose command with `BURROW_API_PORT=8010`. The default container uses source excerpts and a named data volume. `docker compose --profile monitoring down` stops it and retains the volumes. [Deployment guide](infra/DEPLOYMENT.md)
+
+## Development checks
+
+```sh
+.venv/bin/ruff check apps/api benchmarks scripts
+.venv/bin/ruff format --check apps/api benchmarks scripts
+.venv/bin/pytest -q
+npm run lint
+npm run build
+npx playwright install chromium
+npm test
+```
+
+For the isolated PostgreSQL/pgvector integration test, also install `pgserver==0.1.4` in `.venv`. Playwright starts the test servers or reuses the local servers outside CI. On macOS it can use an installed Chrome through `BURROW_CHROME`. The GitHub Actions workflow runs CPU checks, fixture synchronization, browser tests, npm auditing and Docker smoke tests. [CI workflow](.github/workflows/ci.yml)
+
+## Project guide
+
+| Location | Contents |
+| --- | --- |
+| [apps/web](apps/web/) | React workspace, graph, evidence inspector and browser tests |
+| [apps/api](apps/api/) | FastAPI, research pipeline, embeddings, stores and tests |
+| [benchmarks](benchmarks/) | Labelled inputs, runners and raw measurements |
+| [infra](infra/) | Deployment notes, CUDA Compose, monitoring and web proxy |
+| [Architecture](ARCHITECTURE.md) | Request lifecycle, evidence, ownership and failure handling |
+| [Benchmarks](BENCHMARKS.md) | Retrieval and Apple GPU measurements and their limits |
+| [Roadmap](ROADMAP.md) | Verified milestones and public launch dependencies |

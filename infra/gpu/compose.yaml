@@ -1,0 +1,20 @@
+name: burrow-inference
+services:
+  inference:
+    image: vllm/vllm-openai:v0.35.0
+    gpus: all
+    shm_size: 2gb
+    environment:
+      VLLM_NO_USAGE_STATS: "1"
+      VLLM_API_KEY: ${VLLM_API_KEY:?Set a private inference key}
+    command: ["--model","Qwen/Qwen2.5-1.5B-Instruct","--served-model-name","burrow-qwen","--revision","989aa7980e4cf806f80c7fef2b1adb7bc71aa306","--dtype","half","--max-model-len","4096","--max-num-seqs","4","--gpu-memory-utilization","0.8"]
+    volumes: ["weights:/root/.cache/huggingface"]
+    ports: ["127.0.0.1:8001:8000"]
+  dcgm:
+    profiles: [monitoring]
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:4.8.0-4.10.0
+    gpus: all
+    cap_add: [SYS_ADMIN]
+    ports: ["127.0.0.1:9400:9400"]
+volumes:
+  weights:

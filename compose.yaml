@@ -1,0 +1,61 @@
+name: burrow
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      args:
+        WITH_EMBEDDINGS: ${WITH_EMBEDDINGS:-0}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BURROW_DATA: /var/lib/burrow
+    volumes:
+      - state:/var/lib/burrow
+    ports:
+      - "127.0.0.1:${BURROW_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${BURROW_WEB_PORT:-8080}:8080"
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ./infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./.burrow/monitoring/metrics-token:/run/burrow/metrics-token:ro
+      - ./.burrow/monitoring/vllm-targets.json:/run/burrow/vllm-targets.json:ro
+      - ./.burrow/monitoring/gpu-targets.json:/run/burrow/gpu-targets.json:ro
+      - prometheus:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/burrow/grafana-password
+    volumes:
+      - ./.burrow/monitoring/grafana-password:/run/burrow/grafana-password:ro
+      - ./infra/monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/monitoring/dashboards:/var/lib/burrow-dashboards:ro
+      - grafana:/var/lib/grafana
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  state:
+  prometheus:
+  grafana:

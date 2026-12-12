@@ -1,0 +1,16 @@
+.git
+.burrow
+.venv
+.env
+.env.*
+node_modules
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+test-results
+supabase/.temp
+*.log
+
+**/.env
+**/.env.*

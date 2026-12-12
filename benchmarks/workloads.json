@@ -1,0 +1,64 @@
+[
+  {
+    "question": "What material on Webb's mirrors improves reflection of infrared light?",
+    "concept": "gold",
+    "answers": [
+      "gold"
+    ]
+  },
+  {
+    "question": "How far from Earth is the observatory's solar orbit in kilometers?",
+    "concept": "distance",
+    "answers": [
+      "1.5 million",
+      "1,500,000",
+      "1500000"
+    ]
+  },
+  {
+    "question": "What insulating space separates the layers of the thermal shield?",
+    "concept": "sunshield",
+    "answers": [
+      "vacuum"
+    ]
+  },
+  {
+    "question": "Which instrument images wavelengths from 0.6 to 5 micrometers?",
+    "concept": "nircam",
+    "answers": [
+      "nircam",
+      "near-infrared camera"
+    ]
+  },
+  {
+    "question": "Why use beryllium in a lightweight mirror?",
+    "concept": "beryllium",
+    "answers": [
+      "strength",
+      "strong"
+    ]
+  },
+  {
+    "question": "How many hexagonal segments make the primary mirror?",
+    "concept": "mirrors",
+    "answers": [
+      "18",
+      "eighteen"
+    ]
+  },
+  {
+    "question": "Which nebula contains the Cosmic Cliffs star-forming region?",
+    "concept": "cliffs",
+    "answers": [
+      "carina"
+    ]
+  },
+  {
+    "question": "How many similar modules does the near-infrared camera contain?",
+    "concept": "camera",
+    "answers": [
+      "two",
+      "2"
+    ]
+  }
+]

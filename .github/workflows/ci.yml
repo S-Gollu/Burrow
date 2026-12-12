@@ -1,0 +1,33 @@
+name: Burrow CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: python -m venv .venv
+      - run: .venv/bin/pip install -r apps/api/requirements.lock pgserver==0.1.4
+      - run: .venv/bin/ruff check apps/api benchmarks scripts
+      - run: .venv/bin/ruff format --check apps/api benchmarks scripts
+      - run: .venv/bin/pytest -q
+      - run: PYTHONPATH=apps/api .venv/bin/python scripts/export-example.py && git diff --exit-code -- apps/web/src/example.json apps/web/src/field-guide.json
+      - run: npm ci
+      - run: npm run lint && npm run build
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: docker compose build
+      - run: docker compose up -d --wait
+      - run: curl --fail http://127.0.0.1:8080/api/health
+      - run: docker compose down
+        if: always()

@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-12T08:12:50.503852+00:00",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "hardware": "Apple M5, 24 GB unified memory",
+  "model": "burrow-qwen",
+  "revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "configuration": "vLLM Metal 0.35.0, MLX 4-bit, context 4096, max sequences 4",
+  "concurrency": 1,
+  "attempts": 8,
+  "successful": 8,
+  "elapsed_s": 6.136885291998624,
+  "requests_per_s": 1.3035928845583178,
+  "p95_latency_s": 1.0072831659999792,
+  "answer_accuracy": 1.0,
+  "citation_accuracy": 1.0,
+  "token_cost_usd": null,
+  "compute_window_usd": null,
+  "gpu_samples": [],
+  "rows": [
+    {
+      "question": "What material on Webb's mirrors improves reflection of infrared light?",
+      "source": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+      "answer": {
+        "answer": "Gold",
+        "source_id": "S1",
+        "source_title": "Webb\u2019s mirrors"
+      },
+      "correct": true,
+      "citation_valid": true,
+      "latency_s": 0.8696082910028053,
+      "ttft_s": 0.317421125000692,
+      "input_tokens": 88,
+      "output_tokens": 30,
+      "decode_tokens_per_s": 52.51842452254497
+    },
+    {
+      "question": "How far from Earth is the observatory's solar orbit in kilometers?",
+      "source": "https://science.nasa.gov/mission/webb/",
+      "answer": {
+        "answer": "1.5 million kilometers",
+        "source_id": "S1",
+        "source_title": "James Webb Space Telescope"
+      },
+      "correct": true,
+      "citation_valid": true,
+      "latency_s": 0.8225808330025757,
+      "ttft_s": 0.0897575830022106,
+      "input_tokens": 90,
+      "output_tokens": 34,
+      "decode_tokens_per_s": 45.031322354992916
+    },
+    {
+      "question": "What insulating space separates the layers of the thermal shield?",
+      "source": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+      "answer": {
+        "answer": "Vacuum",
+        "source_id": "S1",
+        "source_title": "Webb\u2019s sunshield"
+      },
+      "correct": true,
+      "citation_valid": true,
+      "latency_s": 0.7636199170010514,
+      "ttft_s": 0.10031883400370134,
+      "input_tokens": 102,
+      "output_tokens": 32,
+      "decode_tokens_per_s": 46.73594057756702
+    },
+    {
+      "question": "Which instrument images wavelengths from 0.6 to 5 micrometers?",
+      "source": "https://science.nasa.gov/mission/webb/nircam/",
+      "answer": {
+        "answer": "Near-Infrared Camera",
+        "source_id": "S1"
+      },
+      "correct": true,
+      "citation_valid": true,
+      "latency_s": 0.4947806669952115,
+      "ttft_s": 0.11633570800040616,
+      "input_tokens": 117,
+      "output_tokens": 18,
+      "decode_tokens_per_s": 44.92066705064328
+    },
+    {
+      "question": "Why use beryllium in a lightweight mirror?",
+      "source": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+      "answer": {
+        "answer": "To provide strength and light weight",
+        "source_id": "S1",
+        "source_title": "Webb\u2019s mirrors"
+      },
+      "correct": true,
+      "citation_valid": true,
+      "latency_s": 0.8717264169972623,
+      "ttft_s": 0.10810599999967963,
+      "input_tokens": 97,
+      "output_tokens": 35,
+      "decode_tokens_per_s": 44.52473931181915
+    },
+    {
+      "question": "How many hexagonal segments make the primary mirror?",
+      "source": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+      "answer": {
+        "answer": "18 hexagonal segments",
+        "source_id": "S1",
+        "source_title": "Webb\u2019s mirrors"
+      },
+      "correct": true,
+      "citation_valid": true,
+      "latency_s": 0.7971190829994157,
+      "ttft_s": 0.0839591250041849,
+      "input_tokens": 89,
+      "output_tokens": 34,
+      "decode_tokens_per_s": 46.272928857035865
+    },
+    {
+      "question": "Which nebula contains the Cosmic Cliffs star-forming region?",
+      "source": "https://images.nasa.gov/details/carina_nebula",
+      "answer": {
+        "answer": "Carina Nebula",
+        "source_id": "S1"
+      },
+      "correct": true,
+      "citation_valid": true,
+      "latency_s": 0.5088413330013282,
+      "ttft_s": 0.11187820800114423,
+      "input_tokens": 119,
+      "output_tokens": 18,
+      "decode_tokens_per_s": 42.8251364657413
+    },
+    {
+      "question": "How many similar modules does the near-infrared camera contain?",
+      "source": "https://science.nasa.gov/mission/webb/nircam/",
+      "answer": {
+        "answer": "two, nearly identical, fully redundant modules",
+        "source_id": "S1",
+        "source_title": "Near-Infrared Camera"
+      },
+      "correct": true,
+      "citation_valid": true,
+      "latency_s": 1.0072831659999792,
+      "ttft_s": 0.0965057909997995,
+      "input_tokens": 84,
+      "output_tokens": 37,
+      "decode_tokens_per_s": 39.52667357376208
+    }
+  ]
+}
