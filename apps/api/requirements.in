@@ -1,0 +1,7 @@
+fastapi>=0.120,<1
+uvicorn>=0.35,<1
+httpx>=0.28,<1
+pydantic>=2.10,<3
+prometheus-client>=0.22,<1
+psycopg[binary]>=3.2,<4
+certifi

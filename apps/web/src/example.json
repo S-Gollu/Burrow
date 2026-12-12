@@ -1,0 +1,147 @@
+{
+  "title": "The Webb observatory",
+  "mode": "Field collection",
+  "nodes": [
+    {
+      "id": "webb",
+      "label": "James Webb Space Telescope",
+      "explanation": "Webb collects infrared light from space. Its design brings together a cold telescope, a segmented mirror and scientific instruments.",
+      "citations": [
+        "693cf48179a0c8698e58",
+        "ac36aa1f91ac7b8eaf3d",
+        "585bac803f0735ee4a3e",
+        "3050b948655aec268648",
+        "12971e0b1105993586ec"
+      ],
+      "category": "Observatory",
+      "depth": 0,
+      "expanded": false,
+      "method": "Curated note"
+    },
+    {
+      "id": "mirrors",
+      "label": "Segmented mirror",
+      "explanation": "Webb’s primary mirror is assembled from individual hexagonal pieces.",
+      "citations": [
+        "ac36aa1f91ac7b8eaf3d"
+      ],
+      "category": "Optics",
+      "depth": 1,
+      "expanded": false,
+      "method": "Curated note"
+    },
+    {
+      "id": "orbit",
+      "label": "L2 orbit",
+      "explanation": "Webb follows Earth around the Sun near the second Lagrange point. This geometry helps keep its sunshield facing the heat sources.",
+      "citations": [
+        "585bac803f0735ee4a3e"
+      ],
+      "category": "Orbit",
+      "depth": 1,
+      "expanded": false,
+      "method": "Curated note"
+    },
+    {
+      "id": "sunshield",
+      "label": "Five-layer sunshield",
+      "explanation": "Gaps between successive layers let heat escape before it reaches the cold telescope.",
+      "citations": [
+        "3050b948655aec268648"
+      ],
+      "category": "Thermal control",
+      "depth": 1,
+      "expanded": false,
+      "method": "Curated note"
+    },
+    {
+      "id": "nircam",
+      "label": "Near-infrared camera",
+      "explanation": "NIRCam records light in the near infrared. Its wavelength range extends from 0.6 to 5 micrometers.",
+      "citations": [
+        "12971e0b1105993586ec"
+      ],
+      "category": "Instrument",
+      "depth": 1,
+      "expanded": false,
+      "method": "Curated note"
+    },
+    {
+      "id": "cliffs",
+      "label": "Cosmic Cliffs",
+      "explanation": "NIRCam’s view into the Carina Nebula reveals star-forming regions that were previously obscured.",
+      "citations": [
+        "b1f9821f5a6752bcd46a"
+      ],
+      "category": "Observation",
+      "depth": 2,
+      "expanded": false,
+      "method": "Curated note"
+    }
+  ],
+  "edges": [
+    {
+      "source": "webb",
+      "target": "mirrors",
+      "relation": "collects light with"
+    },
+    {
+      "source": "webb",
+      "target": "orbit",
+      "relation": "operates near"
+    },
+    {
+      "source": "webb",
+      "target": "sunshield",
+      "relation": "stays cool with"
+    },
+    {
+      "source": "webb",
+      "target": "nircam",
+      "relation": "observes with"
+    },
+    {
+      "source": "nircam",
+      "target": "cliffs",
+      "relation": "observed"
+    }
+  ],
+  "sources": {
+    "693cf48179a0c8698e58": {
+      "title": "James Webb Space Telescope",
+      "url": "https://science.nasa.gov/mission/webb/",
+      "quote": "Webb’s innovative design tackles key challenges for a powerful infrared space telescope",
+      "publisher": "NASA"
+    },
+    "ac36aa1f91ac7b8eaf3d": {
+      "title": "Webb’s mirrors",
+      "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+      "quote": "the full mirror is made from 18 hexagonal segments.",
+      "publisher": "NASA"
+    },
+    "585bac803f0735ee4a3e": {
+      "title": "Webb’s orbit",
+      "url": "https://science.nasa.gov/mission/webb/orbit/",
+      "quote": "it lets the telescope stay in line with the Earth as it moves around the Sun.",
+      "publisher": "NASA"
+    },
+    "3050b948655aec268648": {
+      "title": "Webb’s sunshield",
+      "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+      "quote": "The heat radiates out from between the layers, and the vacuum between the layers is a very good insulator.",
+      "publisher": "NASA"
+    },
+    "12971e0b1105993586ec": {
+      "title": "Near-Infrared Camera",
+      "url": "https://science.nasa.gov/mission/webb/nircam/",
+      "quote": "The Near-Infrared Camera (NIRCam) is JWST’s primary imager in the wavelength range from 0.6 to 5 μm.",
+      "publisher": "NASA"
+    },
+    "b1f9821f5a6752bcd46a": {
+      "title": "Cosmic Cliffs in the Carina Nebula",
+      "url": "https://images.nasa.gov/details/carina_nebula",
+      "quote": "Captured in infrared light by the Near-Infrared Camera (NIRCam) on NASA’s James Webb Space Telescope, this image reveals previously obscured areas of star birth.",
+      "publisher": "NASA"
+    }
+  }
+}

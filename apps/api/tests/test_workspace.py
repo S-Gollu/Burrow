@@ -1,0 +1,199 @@
+import asyncio
+import json
+from dataclasses import replace
+from uuid import uuid4
+
+import httpx
+import pytest
+from burrow.app import create_app
+from burrow.catalog import example
+from burrow.config import Config
+from burrow.models import Graph
+from burrow.providers import ResearchError, infer
+from burrow.store import Conflict, FileStore, Limit
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture()
+def config(tmp_path):
+    return Config(
+        tmp_path, "", "", "", "wikipedia", "extractive", False, "", ("http://localhost:5173",)
+    )
+
+
+def begin(client, headers, topic="Webb"):
+    body = {"topic": topic, "request_id": str(uuid4())}
+    r = client.post("/api/runs", headers=headers, json=body)
+    assert r.status_code == 202, r.text
+    return body, r.json()
+
+
+def finish(client, headers, run):
+    response = client.get("/api/runs/" + run["run_id"] + "/events", headers=headers)
+    blocks = response.text.strip().split("\n\n")
+    assert "event: complete" in blocks[-1], response.text
+    return json.loads(blocks[-1].split("data: ")[1])["session"]
+
+
+def test_private_expand_share_revoke_and_replay(config):
+    a, b = ({"X-Burrow-Local": x * 64} for x in "ab")
+    with TestClient(create_app(config)) as c:
+        assert c.get("/api/sessions").status_code == 401
+        body, run = begin(c, a)
+        session = finish(c, a, run)
+        sid = session["id"]
+        assert session["share_key"] is None
+        assert c.post("/api/runs", headers=a, json=body).json() == run
+        assert c.get("/api/sessions", headers=b).json() == []
+        assert c.get("/api/sessions/" + sid, headers=b).status_code == 404
+        assert c.get("/api/runs/" + run["run_id"] + "/events", headers=b).status_code == 404
+        expand = c.post(
+            f"/api/sessions/{sid}/expand",
+            headers=a,
+            json={"node_id": "mirrors", "request_id": str(uuid4())},
+        )
+        expanded = finish(c, a, expand.json())
+        assert len(expanded["graph"]["nodes"]) == 8
+        assert expanded["revision"] == 2
+        key = c.post(f"/api/sessions/{sid}/share", headers=a, json={"enabled": True}).json()[
+            "share_key"
+        ]
+        shared = c.get("/api/shared/" + sid, headers={"Authorization": "Share " + key}).json()
+        assert shared["share_key"] is None and shared["graph"] == expanded["graph"]
+        assert (
+            c.post(f"/api/sessions/{sid}/share", headers=b, json={"enabled": False}).status_code == 404
+        )
+        c.post(f"/api/sessions/{sid}/share", headers=a, json={"enabled": False})
+        assert c.get("/api/shared/" + sid, headers={"Authorization": "Share " + key}).status_code == 404
+        assert c.get("/metrics").status_code == 403
+    # Completed requests can be replayed even after a process restart.
+    with TestClient(create_app(config)) as c:
+        assert finish(c, a, c.post("/api/runs", headers=a, json=body).json())["id"] == sid
+
+
+def test_network_research_cache_and_invalid_citations(config, monkeypatch):
+    calls = []
+
+    async def retrieve(client, config, query):
+        calls.append(query)
+        return list(example().sources.values())[:3]
+
+    monkeypatch.setattr("burrow.pipeline.retrieve", retrieve)
+    with TestClient(create_app(config)) as c:
+        h = {"X-Burrow-Local": "d" * 64}
+        for _ in range(2):
+            _, run = begin(c, h, "infrared astronomy")
+            result = finish(c, h, run)
+            Graph.model_validate(result["graph"])
+        assert calls == ["infrared astronomy"]
+    graph = example().model_dump()
+    graph["nodes"][0]["citations"] = ["made-up"]
+    with pytest.raises(ValueError):
+        Graph.model_validate(graph)
+
+
+def test_quota_and_optimistic_save(config):
+    store = FileStore(config.data)
+    for _ in range(40):
+        store.reserve("person")
+    with pytest.raises(Limit):
+        store.reserve("person")
+    from burrow.models import Session
+
+    s = Session(id=str(uuid4()), created="today", updated="today", graph=example())
+    store.save("person", s, 0)
+    with pytest.raises(Conflict):
+        store.save("person", s, 0)
+
+
+def test_provider_fallback_and_provenance(config, monkeypatch):
+    p = next(iter(example().sources.values()))
+    hosts = []
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-only")
+
+    def transport(request):
+        hosts.append(request.url.host)
+        if request.url.host != "api.openai.com":
+            return httpx.Response(503)
+        content = json.dumps(
+            {
+                "concepts": [
+                    {"label": "Webb", "explanation": p.quote, "source": "S1", "relation": "describes"}
+                ]
+            }
+        )
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    async def exercise():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+            assert (
+                await infer(client, replace(config, inference="vllm", allow_paid=True), "Webb", [p])
+            )[0].passage_id == p.id
+        assert hosts == ["127.0.0.1", "api.openai.com"]
+        hosts.clear()
+        async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+            with pytest.raises(ResearchError):
+                await infer(client, replace(config, inference="vllm"), "Webb", [p])
+        assert hosts == ["127.0.0.1"]
+        bad = httpx.MockTransport(
+            lambda _: httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {
+                            "message": {
+                                "content": json.dumps(
+                                    {
+                                        "concepts": [
+                                            {
+                                                "label": "Fake",
+                                                "explanation": "unsupported",
+                                                "source": "S999",
+                                                "relation": "describes",
+                                            }
+                                        ]
+                                    }
+                                )
+                            }
+                        }
+                    ]
+                },
+            )
+        )
+        async with httpx.AsyncClient(transport=bad) as client:
+            with pytest.raises(ResearchError):
+                await infer(client, replace(config, inference="vllm"), "Webb", [p])
+
+    asyncio.run(exercise())
+
+
+def test_commercial_and_public_guards(monkeypatch):
+    monkeypatch.setenv("BURROW_INFERENCE", "openai")
+    monkeypatch.delenv("BURROW_ALLOW_PAID", raising=False)
+    with pytest.raises(RuntimeError, match="Commercial"):
+        Config.load()
+    monkeypatch.setenv("BURROW_INFERENCE", "extractive")
+    monkeypatch.setenv("BURROW_PUBLIC", "1")
+    with pytest.raises(RuntimeError, match="Public"):
+        Config.load()
+
+
+def test_unavailable_model_finishes_with_source_excerpts(config, monkeypatch):
+    passages = list(example().sources.values())[:2]
+
+    async def retrieve(client, settings, query):
+        return passages
+
+    async def unavailable(*args):
+        raise ResearchError("model unavailable")
+
+    monkeypatch.setattr("burrow.pipeline.retrieve", retrieve)
+    monkeypatch.setattr("burrow.pipeline.infer", unavailable)
+    with TestClient(create_app(replace(config, inference="vllm"))) as client:
+        headers = {"X-Burrow-Local": "e" * 64}
+        _, run = begin(client, headers, "telescopes and heat")
+        session = finish(client, headers, run)
+        graph = Graph.model_validate(session["graph"])
+        assert all(n.method == "Source excerpt" for n in graph.nodes)
+        for node in graph.nodes:
+            assert node.explanation in graph.sources[node.citations[0]].quote
