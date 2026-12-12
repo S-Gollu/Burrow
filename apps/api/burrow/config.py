@@ -2,6 +2,9 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+VT_ARC_BASE_URL = "https://llm-api.arc.vt.edu/api/v1"
+VT_ARC_DEFAULT_MODEL = "gpt-oss-120b"
+
 
 @dataclass(frozen=True)
 class Config:
@@ -35,9 +38,12 @@ class Config:
         if cfg.source not in {"wikipedia", "exa"} or cfg.inference not in {
             "extractive",
             "vllm",
+            "vt_arc",
             "openai",
         }:
             raise RuntimeError("Unknown research provider")
+        if cfg.inference == "vt_arc" and not os.getenv("VT_ARC_API_KEY", "").strip():
+            raise RuntimeError("Configure VT_ARC_API_KEY to use Virginia Tech ARC")
         if (cfg.source == "exa" or cfg.inference == "openai") and not cfg.allow_paid:
             raise RuntimeError("Commercial providers require BURROW_ALLOW_PAID=1")
         if cfg.allow_paid and not cfg.dsn:

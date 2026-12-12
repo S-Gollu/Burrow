@@ -35,6 +35,18 @@ BURROW_INFERENCE=vllm scripts/dev.sh
 
 The inference endpoint listens on loopback port 8001. Concept details identify the method used. If inference fails, research can finish with cited source excerpts. Commercial adapters require separate cost authorization, authenticated storage, server-side keys and an explicit configuration change. [Configuration reference](.env.example)
 
+## Use Virginia Tech ARC for model inference
+
+VT students can use the university-subsidized ARC model service for individual research. In the ARC portal, open your profile settings, choose **Account**, and generate a personal API key. Store it on the backend in the project root’s Git-ignored `.env`. [ARC access and usage limits](https://docs.arc.vt.edu/ai/011_llm_api_arc_vt_edu.html)
+
+```dotenv
+BURROW_INFERENCE=vt_arc
+VT_ARC_API_KEY=replace_with_your_personal_key
+BURROW_ALLOW_PAID=0
+```
+
+Restart the local app with `scripts/dev.sh` and create a non-Webb topic. Burrow sends the question and candidate source sentences to ARC’s HTTPS API. It defaults to `gpt-oss-120b` and supports a `VT_ARC_MODEL` override. A successful model selection appears as **VT ARC · Model-selected passage** in the inspector. If the service is busy or returns invalid evidence, the pipeline falls back to cited excerpts. Keep the personal key in server-only settings. The bundled public demo runs without calling ARC.
+
 ## Use Supabase Auth and PostgreSQL locally
 
 With a local Docker engine running, install the npm dependencies above, then run the following. The project-pinned Supabase CLI starts Auth, PostgreSQL and the local mail inbox. On an existing stack, the migration command applies pending migrations.

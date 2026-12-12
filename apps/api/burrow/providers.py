@@ -7,7 +7,7 @@ import httpx
 from pydantic import BaseModel, Field, ValidationError
 
 from . import metrics
-from .config import Config
+from .config import VT_ARC_BASE_URL, VT_ARC_DEFAULT_MODEL, Config
 from .models import Passage
 
 
@@ -140,17 +140,18 @@ async def infer(
     for name in providers:
         if name == "openai" and not (config.allow_paid and os.getenv("OPENAI_API_KEY")):
             continue
-        hosted = name == "openai"
-        base = (
-            "https://api.openai.com/v1"
-            if hosted
-            else os.getenv("VLLM_BASE_URL", "http://127.0.0.1:8001/v1")
-        )
-        model = os.getenv(
-            "OPENAI_MODEL" if hosted else "VLLM_MODEL",
-            "gpt-4.1-mini" if hosted else "burrow-qwen",
-        )
-        key = os.getenv("OPENAI_API_KEY" if hosted else "VLLM_API_KEY")
+        if name == "vt_arc":
+            base = VT_ARC_BASE_URL
+            model = os.getenv("VT_ARC_MODEL") or VT_ARC_DEFAULT_MODEL
+            key = os.environ["VT_ARC_API_KEY"]
+        elif name == "openai":
+            base = "https://api.openai.com/v1"
+            model = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+            key = os.environ["OPENAI_API_KEY"]
+        else:
+            base = os.getenv("VLLM_BASE_URL", "http://127.0.0.1:8001/v1")
+            model = os.getenv("VLLM_MODEL", "burrow-qwen")
+            key = os.getenv("VLLM_API_KEY")
         messages = [
             {
                 "role": "system",
@@ -167,6 +168,11 @@ async def infer(
                     "messages": messages,
                     "temperature": 0,
                     "max_tokens": 800,
+                    **(
+                        {"reasoning_effort": "low"}
+                        if name == "vt_arc" and model == "gpt-oss-120b"
+                        else {}
+                    ),
                     "response_format": {
                         "type": "json_schema",
                         "json_schema": {"name": "research_map", "strict": True, "schema": schema},
@@ -192,11 +198,14 @@ async def infer(
                 findings.append(
                     Finding(
                         label=item.label,
-                        explanation=item.explanation if hosted else span,
+                        explanation=item.explanation if name == "openai" else span,
                         passage_id=passage.id,
                         evidence=span,
                         relation=item.relation,
-                        method="Hosted model" if hosted else "Model-selected passage",
+                        method={
+                            "openai": "Hosted model",
+                            "vt_arc": "VT ARC · Model-selected passage",
+                        }.get(name, "Model-selected passage"),
                     )
                 )
             metrics.CALLS.labels(name, "success").inc()

@@ -197,3 +197,50 @@ def test_unavailable_model_finishes_with_source_excerpts(config, monkeypatch):
         assert all(n.method == "Source excerpt" for n in graph.nodes)
         for node in graph.nodes:
             assert node.explanation in graph.sources[node.citations[0]].quote
+
+
+def test_vt_arc_uses_only_its_own_key_and_evidence(config, monkeypatch):
+    monkeypatch.setenv("BURROW_INFERENCE", "vt_arc")
+    monkeypatch.setenv("BURROW_ALLOW_PAID", "0")
+    monkeypatch.delenv("VT_ARC_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="VT_ARC_API_KEY"):
+        Config.load()
+    monkeypatch.setenv("VT_ARC_API_KEY", "test-campus")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-commercial")
+    monkeypatch.delenv("VT_ARC_MODEL", raising=False)
+    assert Config.load().inference == "vt_arc"
+    p = next(iter(example().sources.values()))
+
+    def respond(request):
+        assert str(request.url) == "https://llm-api.arc.vt.edu/api/v1/chat/completions"
+        assert request.headers["Authorization"] == "Bearer test-campus"
+        assert json.loads(request.content)["model"] == "gpt-oss-120b"
+        draft = {
+            "concepts": [
+                {
+                    "label": "Webb",
+                    "explanation": "Generated wording.",
+                    "source": "S1",
+                    "relation": "describes",
+                }
+            ]
+        }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(draft)}}]})
+
+    async def exercise():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+            finding = (await infer(client, replace(config, inference="vt_arc"), "Webb", [p]))[0]
+            assert finding.method == "VT ARC · Model-selected passage"
+            assert finding.evidence == finding.explanation and finding.evidence in p.quote
+        destinations = []
+
+        def busy(request):
+            destinations.append(request.url.host)
+            return httpx.Response(429)
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(busy)) as client:
+            with pytest.raises(ResearchError):
+                await infer(client, replace(config, inference="vt_arc"), "Webb", [p])
+        assert destinations == ["llm-api.arc.vt.edu"]
+
+    asyncio.run(exercise())

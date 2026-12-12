@@ -41,6 +41,10 @@ BURROW_BENCH_NAME=metal-512m scripts/benchmark.sh \
   --configuration 'vLLM Metal 0.35.0, MLX 4-bit, 4096 context, 4 sequences, 512 MiB KV cache'
 ```
 
+## VT ARC comparison
+
+The runner accepts `--base https://llm-api.arc.vt.edu/api/v1 --model gpt-oss-120b`. Export the server-only `VT_ARC_API_KEY` into the benchmark process and supply the same workloads, concurrency, revision and configuration metadata used for other runs. Record the model ID and run date if ARC does not expose a weight revision. The 96-token cap can truncate reasoning-model answers. Report any failures and label any reruns that change this cap. No live ARC measurements have been collected.
+
 ## Next comparison
 
 Run CUDA FP16 on an existing authorized NVIDIA host, then repeat with fixed prompts, cold and warm caches, repeated trials and longer contexts. Run the benchmark client on the GPU host to capture its local `nvidia-smi` samples. Capture vLLM cache occupancy alongside DCGM memory and utilization. An authorized hosted comparison can use the same runner with the provider's model identifier, explicit token prices, `--allow-paid` and `BURROW_ALLOW_PAID=1`. Hardware-hour estimates should include idle time separately. CUDA measurements, hosted results and a cross-provider cost comparison are pending.

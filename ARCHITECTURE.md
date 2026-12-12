@@ -12,6 +12,7 @@ flowchart LR
     Rank --> DB[(PostgreSQL and pgvector)]
     API --> DB
     API -->|OpenAI-compatible JSON schema| Local[vLLM on Metal or CUDA]
+    API -->|Optional personal research provider| ARC[Virginia Tech ARC]
     API -. optional hosted fallback .-> Hosted[OpenAI]
     Mon[Prometheus] -->|Scrape| API
     Mon -. private targets .-> Local
@@ -23,7 +24,7 @@ flowchart LR
 1. The browser submits a topic or an expansion and a request ID. FastAPI checks identity, ownership, depth, concurrency and the daily allowance. It returns a run ID and a session ID.
 2. The pipeline derives a bounded search query from the topic or selected concept. A 24-hour owner-scoped cache reuses passages for an exact normalized query and provider. Retrieval requests up to six documents. Source URLs must be HTTPS and every saved citation identifies both its URL and exact quoted text.
 3. MiniLM produces 384-dimensional embeddings with attention-masked mean pooling and L2 normalization. A bounded process cache reuses text vectors. PostgreSQL reuses revision-keyed passage vectors and orders the retrieved candidates by cosine distance. The lightweight local path uses token overlap when weights are absent.
-4. In model mode, FastAPI numbers source sentences, sends them as untrusted input and validates structured output against known identifiers. The local model selects a sentence, and the server copies that sentence into the explanation. Hosted explanations may paraphrase. The model can propose a label and relationship, so a valid citation alone does not establish that those claims follow from the text. The inspector exposes the original passage for review.
+4. In model mode, FastAPI numbers source sentences, sends them as untrusted input and validates structured output against known identifiers. The local model selects a sentence, and the server copies that sentence into the explanation. The VT ARC provider also selects a verbatim sentence. The OpenAI provider may paraphrase. The model can propose a label and relationship, so a valid citation alone does not establish that those claims follow from the text. The inspector exposes the original passage for review.
 5. The pipeline merges exact concept matches and, with embeddings enabled, merges labels at cosine similarity of at least 0.94. It emits graph previews and then saves a validated revision. The curated Webb collection uses the same graph validator and storage path in the full app.
 
 ## Ownership and recovery

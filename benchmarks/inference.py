@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 import httpx
 from burrow.catalog import field_graph
+from burrow.config import VT_ARC_BASE_URL
 
 
 async def sample_gpu(samples, done):
@@ -39,12 +40,18 @@ async def sample_gpu(samples, done):
 
 async def run(args):
     base = args.base.rstrip("/")
-    hosted = urlparse(base).hostname == "api.openai.com"
-    if hosted and (os.getenv("BURROW_ALLOW_PAID") != "1" or not args.allow_paid):
-        raise SystemExit("Hosted benchmarks require explicit cost authorization and both opt-ins.")
-    if not hosted and urlparse(base).hostname not in {"localhost", "127.0.0.1", "::1"}:
-        raise SystemExit("Tunnel the private model endpoint to loopback before benchmarking.")
-    token = os.getenv("OPENAI_API_KEY" if hosted else "VLLM_API_KEY")
+    if base == VT_ARC_BASE_URL:
+        token = os.getenv("VT_ARC_API_KEY")
+        if not token:
+            raise SystemExit("Set VT_ARC_API_KEY for Virginia Tech ARC benchmarks.")
+    elif base == "https://api.openai.com/v1":
+        if os.getenv("BURROW_ALLOW_PAID") != "1" or not args.allow_paid:
+            raise SystemExit("OpenAI benchmarks require explicit cost authorization and both opt-ins.")
+        token = os.getenv("OPENAI_API_KEY")
+    elif urlparse(base).hostname in {"localhost", "127.0.0.1", "::1"}:
+        token = os.getenv("VLLM_API_KEY")
+    else:
+        raise SystemExit("Use the documented hosted endpoint or tunnel the private server to loopback.")
     headers = {"Authorization": "Bearer " + token} if token else {}
     graph = field_graph()
     cases = json.loads(Path("benchmarks/workloads.json").read_text())[: args.limit]
