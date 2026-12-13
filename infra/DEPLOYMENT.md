@@ -9,6 +9,10 @@ The checked-in configuration supports independent web, API and inference deploym
 3. Run `docker compose up -d --build api`. Keep one API worker and expose only the HTTPS entry point. Forward `/api/` to the loopback port, disable proxy buffering for event streams and set proxy read timeouts above the 100-second research deadline. Keep private ports and `/metrics` off the public ingress. Trust forwarded client addresses only from the actual reverse proxy. Verify the observed rate-limit addresses after configuring the proxy.
 4. For semantic retrieval in the API image, download the pinned MiniLM files with `scripts/setup-embeddings.sh`, build with `WITH_EMBEDDINGS=1`, and add a Compose override mounting `./.burrow/models/minilm:/models/minilm:ro` on `api`. Set `BURROW_EMBEDDING_PATH=/models/minilm` in the API environment. Use persistent storage and enable database backups before accepting user data.
 
+### Hosted Burrow database
+
+The hosted Burrow project already has the research workspace and concept provenance migrations. Supabase assigned hosted migration versions `20261213013231` and `20261213013241` when it applied the checked-in SQL through its management connector. Match by migration name when inspecting this project's history. Align the recorded versions before using a CLI push against this project so the initial statements are not replayed.
+
 ## Vercel frontend
 
 Use `apps/web` as the project root with the Vite preset, the workspace lockfile and `dist` as the output. Enable access to workspace files outside the root for npm workspaces. At build time set `VITE_API_URL` to the HTTPS API origin without `/api`, plus `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Every `VITE_` value is public. Deploy the same commit as the API. Verify sign-in, a new non-Webb map, an expansion, reload, a shared link in a separate browser and revocation. For a frontend-only demonstration, set `VITE_PUBLIC_DEMO=1` and omit the API and Auth settings.
