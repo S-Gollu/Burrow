@@ -45,7 +45,7 @@ VT_ARC_API_KEY=replace_with_your_personal_key
 BURROW_ALLOW_PAID=0
 ```
 
-Restart the local app with `scripts/dev.sh` and create a non-Webb topic. Burrow sends the question and candidate source sentences to ARC’s HTTPS API. It defaults to `gpt-oss-120b` and supports a `VT_ARC_MODEL` override. A successful model selection appears as **VT ARC · Model-selected passage** in the inspector. If the service is busy or returns invalid evidence, the pipeline falls back to cited excerpts. Keep the personal key in server-only settings. The bundled public demo runs without calling ARC.
+Connect to the VT Campus VPN if ARC returns HTTP 403 with a VPN requirement. Restart the local app with `scripts/dev.sh` and create a non-Webb topic. Burrow sends the question and candidate source sentences to ARC’s HTTPS API. It defaults to `gpt-oss-120b` and supports a `VT_ARC_MODEL` override. A successful model selection appears as **VT ARC · Model-selected passage** in the inspector. If the service is busy or returns invalid evidence, the pipeline falls back to cited excerpts. Keep the personal key in server-only settings. The bundled public demo runs without calling ARC.
 
 ## Use Supabase Auth and PostgreSQL locally
 
