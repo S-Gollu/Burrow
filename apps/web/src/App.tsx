@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { FormEvent, ReactNode, RefObject } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -36,9 +36,11 @@ const pendingSave = "burrow.pending-save.v1";
 const shareMatch = location.hash.match(
   /^#share\/([0-9a-f-]{36})\/([\w-]{32,64})$/,
 );
-const demo =
-  import.meta.env.VITE_PUBLIC_DEMO === "1" || location.pathname === "/demo";
-const readonly = !demo && Boolean(shareMatch);
+const demoOnly = import.meta.env.VITE_PUBLIC_DEMO === "1";
+const demo = location.pathname === "/demo";
+const readonly = !demo && !demoOnly && Boolean(shareMatch);
+const canResearch = !readonly && !demo && !demoOnly;
+const reopen = new URLSearchParams(location.search).get("view") === "map";
 
 function saveMap(id: string) {
   return call<Session>("/sessions/" + id + "/save", {
@@ -51,18 +53,21 @@ function Dialog({
   title,
   children,
   close,
+  initialFocus,
 }: {
   title: string;
   children: ReactNode;
   close: () => void;
+  initialFocus?: RefObject<HTMLInputElement | null>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
     const el = ref.current;
     el?.showModal();
+    initialFocus?.current?.focus();
     return () => el?.close();
-  }, []);
+  }, [initialFocus]);
   return (
     <dialog
       ref={ref}
@@ -106,12 +111,14 @@ export default function App() {
   const [sendingLink, setSendingLink] = useState(false);
   const [saving, setSaving] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const topicInput = useRef<HTMLInputElement>(null);
   const active = useRef(false);
   const [demoGraph, setDemoGraph] = useState<Graph>(sample);
-  const graph = demo ? demoGraph : partial || session?.graph || sample;
-  const node = graph.nodes.find((n) => n.id === selection) || graph.nodes[0];
-  const sourceCount = new Set(Object.values(graph.sources).map((p) => p.url))
-    .size;
+  const graph = demo ? demoGraph : partial || session?.graph;
+  const node = graph?.nodes.find((n) => n.id === selection) || graph?.nodes[0];
+  const sourceCount = new Set(
+    Object.values(graph?.sources ?? {}).map((p) => p.url),
+  ).size;
 
   function adopt(s: Session, focus?: string, guest = false) {
     setSession(s);
@@ -119,6 +126,9 @@ export default function App() {
     setSelection(focus || s.graph.nodes[0].id);
     setPartial(null);
     if (readonly) return;
+    const url = new URL(location.href);
+    url.searchParams.set("view", "map");
+    history.replaceState(null, "", url);
     if (guest) {
       localStorage.setItem(lastGuest, s.id);
     } else {
@@ -131,7 +141,7 @@ export default function App() {
     let mounted = true;
     let unsubscribe = () => {};
     async function init() {
-      if (demo) return;
+      if (demo || demoOnly) return;
       if (shareMatch) {
         const s = await call<Session>("/shared/" + shareMatch[1], {
           headers: { Authorization: "Share " + shareMatch[2] },
@@ -161,25 +171,27 @@ export default function App() {
               const saved = await saveMap(guestId);
               if (mounted && !active.current) {
                 adopt(saved);
-                setNotice("Map saved to your library.");
+                setNotice("Map saved to Past holes.");
               }
               return;
             } catch (err) {
               if (mounted) setError((err as Error).message);
             }
           }
-          const temporary = await call<Session>(
-            "/sessions/" + guestId,
-            {},
-            true,
-          );
-          if (mounted && !active.current) adopt(temporary, undefined, true);
-          return;
+          if (reopen || shouldSave) {
+            const temporary = await call<Session>(
+              "/sessions/" + guestId,
+              {},
+              true,
+            );
+            if (mounted && !active.current) adopt(temporary, undefined, true);
+            return;
+          }
         }
         if (!current.session) return;
       }
       const id = localStorage.getItem(remembered);
-      if (id) {
+      if (reopen && id) {
         const s = await call<Session>("/sessions/" + id);
         if (mounted && !active.current) adopt(s);
       }
@@ -251,20 +263,8 @@ export default function App() {
       ),
     );
   }
-  async function ensureSession(signal: AbortSignal, guest = false) {
-    if (session) return session;
-    const s = await research(
-      "/runs",
-      { topic: sample.title },
-      setBusy,
-      signal,
-      setPartial,
-      guest,
-    );
-    adopt(s, selection, guest);
-    return s;
-  }
   function expand() {
+    if (!graph || !node) return;
     if (demo) {
       void import("./field-guide.json").then(({ default: all }) => {
         const visible = new Set(graph.nodes.map((n) => n.id));
@@ -298,19 +298,18 @@ export default function App() {
       });
       return;
     }
-    const guest = guestMap || (usesAuth && !user);
+    if (!session) return;
     void work(async (signal) => {
-      const s = await ensureSession(signal, guest);
       const result = await research(
-        "/sessions/" + s.id + "/expand",
+        "/sessions/" + session.id + "/expand",
         { node_id: node.id },
         setBusy,
         signal,
         setPartial,
-        guest,
+        guestMap,
       );
-      adopt(result, node.id, guest);
-      const added = result.graph.nodes.length - s.graph.nodes.length;
+      adopt(result, node.id, guestMap);
+      const added = result.graph.nodes.length - session.graph.nodes.length;
       setNotice(
         added
           ? added + " concepts added to the map."
@@ -332,9 +331,9 @@ export default function App() {
     );
   }
   function updateShare(enabled: boolean) {
-    void work(async (signal) => {
-      const s = await ensureSession(signal);
-      const result = await call<Session>("/sessions/" + s.id + "/share", {
+    if (!session || !node) return;
+    void work(async () => {
+      const result = await call<Session>("/sessions/" + session.id + "/share", {
         method: "POST",
         body: JSON.stringify({ enabled }),
       });
@@ -344,7 +343,7 @@ export default function App() {
           ? location.origin +
               location.pathname +
               "#share/" +
-              s.id +
+              session.id +
               "/" +
               result.share_key
           : "",
@@ -391,7 +390,7 @@ export default function App() {
     try {
       adopt(await saveMap(session.id), selection);
       setPanel(null);
-      setNotice("Map saved to your library.");
+      setNotice("Map saved to Past holes.");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -416,15 +415,14 @@ export default function App() {
         >
           BURROW
         </a>
-        {!readonly && !demo && (
+        {canResearch && (!usesAuth || user) && (
           <nav aria-label="Workspace">
             <button
-              aria-label="Library"
               disabled={!!busy || saving}
               onClick={() => openPanel("library")}
             >
               <Library />
-              <span>Library</span>
+              <span>Past holes</span>
             </button>
           </nav>
         )}
@@ -441,31 +439,70 @@ export default function App() {
               Reset map
             </button>
           )}
-          {usesAuth && !readonly && !demo && (
+          {usesAuth && canResearch && (
             <button onClick={() => openPanel("account")}>
               {user ? "Account" : "Sign in"}
             </button>
           )}
-          <button
-            className="help"
-            aria-label="Workspace help"
-            onClick={() => openPanel("help")}
-          >
-            <CircleHelp size={19} />
-          </button>
-          {!readonly && !demo && (
+          {graph && (
+            <button
+              className="help"
+              aria-label="Workspace help"
+              onClick={() => openPanel("help")}
+            >
+              <CircleHelp size={19} />
+            </button>
+          )}
+          {canResearch && (
             <button
               className="dark new"
               disabled={!!busy || saving}
               onClick={() => openPanel("new")}
             >
               <Plus size={17} />
-              New research
+              New burrow
             </button>
           )}
         </div>
       </header>
-      {(!readonly || sharedReady) && (
+      {!graph && !readonly && (
+        <main className="welcome">
+          {!panel && alert}
+          <h1>Dig into a question.</h1>
+          <p className="welcome-intro">
+            Burrow turns your question into a map of ideas. Open any finding to
+            read the passage it came from.
+          </p>
+          <p>
+            In a typical AI chat, follow-ups pile up in a thread. Burrow lets
+            you follow one idea deeper and still see how it connects to the
+            rest.
+          </p>
+          {busy ? (
+            <div className="welcome-action">
+              <span role="status">
+                <LoaderCircle className="spin" size={16} />
+                {busy}
+              </span>
+              <button onClick={() => controller.current?.abort()}>
+                Cancel
+              </button>
+            </div>
+          ) : demoOnly ? (
+            <a className="welcome-action welcome-demo" href="/demo">
+              Explore the demo <ArrowRight size={18} />
+            </a>
+          ) : (
+            <button
+              className="dark welcome-action"
+              onClick={() => openPanel("new")}
+            >
+              Ready to burrow? <ArrowRight size={18} />
+            </button>
+          )}
+        </main>
+      )}
+      {graph && node && (!readonly || sharedReady) && (
         <>
           <main className="workspace">
             <div className="workspace-heading">
@@ -493,12 +530,14 @@ export default function App() {
                         : session
                           ? session.share_key
                             ? "Link sharing on"
-                            : "Saved to library"
-                          : "Curated example"}
+                            : "Saved to Past holes"
+                          : demo
+                            ? "Curated example"
+                            : "In progress"}
                   </span>
                 </div>
               </div>
-              {!readonly && !demo && guestMap && (
+              {canResearch && session && guestMap && (
                 <button
                   className="dark save-button"
                   disabled={!!busy || saving}
@@ -508,7 +547,7 @@ export default function App() {
                   {saving ? "Saving…" : user ? "Save map" : "Sign in to save"}
                 </button>
               )}
-              {!readonly && !demo && !guestMap && (!usesAuth || user) && (
+              {canResearch && session && !guestMap && (!usesAuth || user) && (
                 <button
                   className="share-button"
                   disabled={!!busy}
@@ -616,8 +655,8 @@ export default function App() {
         <Dialog
           title={
             {
-              new: "New research",
-              library: "Research library",
+              new: "New burrow",
+              library: "Past holes",
               share: "Share this map",
               help: "Explore the workspace",
               account: "Your account",
@@ -625,6 +664,7 @@ export default function App() {
             }[panel]
           }
           close={() => setPanel(null)}
+          initialFocus={panel === "new" ? topicInput : undefined}
         >
           {panel === "new" && (
             <form
@@ -638,7 +678,7 @@ export default function App() {
                 <Search size={18} />
                 <input
                   id="topic"
-                  autoFocus
+                  ref={topicInput}
                   value={topic}
                   maxLength={240}
                   minLength={2}
@@ -657,9 +697,9 @@ export default function App() {
               <p className="suggest-label">Try a topic</p>
               <div className="suggestions">
                 {[
-                  "The Webb observatory",
                   "Quantum computing",
                   "Plate tectonics",
+                  "How do forests recover after a fire?",
                 ].map((t) => (
                   <button type="button" key={t} onClick={() => start(t)}>
                     {t}
@@ -671,13 +711,8 @@ export default function App() {
           )}
           {panel === "library" && (
             <div className="history">
-              {usesAuth && !user ? (
-                <>
-                  <p>Sign in to view your saved research.</p>
-                  <button onClick={() => openPanel("account")}>Sign in</button>
-                </>
-              ) : libraryLoading ? (
-                <p>Loading sessions…</p>
+              {libraryLoading ? (
+                <p role="status">Loading saved maps…</p>
               ) : entries.length ? (
                 entries.map((s) => (
                   <button
@@ -705,8 +740,8 @@ export default function App() {
                 ))
               ) : (
                 <p>
-                  Your completed research sessions appear here. Start a topic or
-                  expand the example to save your first map.
+                  Your saved maps will appear here. Start a new burrow to make
+                  your first one.
                 </p>
               )}
             </div>
@@ -786,19 +821,15 @@ export default function App() {
                 <strong>Expand concept</strong> adds related research to the
                 same map.{" "}
                 {usesAuth
-                  ? "Sign in to keep your research in your library."
-                  : "Completed maps are saved in your library."}
-              </p>
-              <p>
-                The Webb example uses a curated NASA collection. New topics use
-                the source provider configured on the server.
+                  ? "Sign in to keep your research in Past holes."
+                  : "Completed maps are saved in Past holes."}
               </p>
             </>
           )}
           {panel === "save" && (
             <p>
               {user
-                ? "Keep this map and its sources in your library."
+                ? "Keep this map and its sources in Past holes."
                 : "Sign in to keep this map and its sources. You can keep exploring as a guest."}
             </p>
           )}
@@ -819,7 +850,10 @@ export default function App() {
                   onClick={async () => {
                     await (await auth()).auth.signOut();
                     localStorage.removeItem(remembered);
-                    if (!guestMap) setSession(null);
+                    if (!guestMap) {
+                      setSession(null);
+                      history.replaceState(null, "", "/");
+                    }
                     setPanel(null);
                   }}
                 >

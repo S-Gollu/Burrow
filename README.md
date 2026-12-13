@@ -15,9 +15,9 @@ npm ci
 scripts/dev.sh
 ```
 
-Open [the workspace](http://127.0.0.1:5173). Choose **New research** and enter a topic such as “plate tectonics.” The default uses public Wikipedia search and source excerpts. Live search requires internet access. Research history stays in `.burrow/state` and this browser holds the local workspace token. Clearing browser storage loses access to that guest library. API health is at [port 8000](http://127.0.0.1:8000/api/health).
+Open [Burrow](http://127.0.0.1:5173). Choose **Ready to burrow?** and enter a topic such as “plate tectonics.” Use **New burrow** to start another question and **Past holes** to reopen saved maps. The default uses public Wikipedia search and source excerpts. Live search requires internet access. Research history stays in `.burrow/state` and this browser holds the local workspace token. Clearing browser storage loses access to that guest library. API health is at [port 8000](http://127.0.0.1:8000/api/health).
 
-For a two-minute walkthrough, open [the Webb demo](http://127.0.0.1:5173/demo). Select **Segmented mirror**, inspect **Evidence**, then **Expand concept**. Use **List** for keyboard navigation or a narrow screen. The demo uses bundled NASA passages and runs entirely in the frontend. In the full workspace, start a Webb map through **New research** to try saving, reopening and sharing. Links created on localhost work only for readers who can reach that same server. The Cosmic Cliffs image is credited to NASA, ESA, CSA and STScI. [Image and science background](https://images.nasa.gov/details/carina_nebula)
+For a two-minute walkthrough, open [the Webb demo](http://127.0.0.1:5173/demo). Select **Segmented mirror**, inspect **Evidence**, then **Expand concept**. Use **List** for keyboard navigation or a narrow screen. The demo uses bundled NASA passages and runs entirely in the frontend. In the full workspace, enter “Webb” through **New burrow** to try saving, reopening and sharing. Links created on localhost work only for readers who can reach that same server. The Cosmic Cliffs image is credited to NASA, ESA, CSA and STScI. [Image and science background](https://images.nasa.gov/details/carina_nebula)
 
 ## Add semantic ranking and local inference
 

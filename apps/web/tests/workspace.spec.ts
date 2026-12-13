@@ -7,11 +7,17 @@ test("research, expand, inspect evidence, reopen and revoke a shared map", async
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "The Webb observatory" }),
+    page.getByRole("heading", { name: "Dig into a question." }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "New research" }).click();
-  await page.getByRole("button", { name: "The Webb observatory" }).click();
-  await expect(page.getByText("Saved to library")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "The Webb observatory" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Ready to burrow?" }).click();
+  const prompt = page.getByLabel("Topic or research question");
+  await expect(prompt).toBeFocused();
+  await prompt.fill("Webb");
+  await page.getByRole("button", { name: "Research topic" }).click();
+  await expect(page.getByText("Saved to Past holes")).toBeVisible();
   await page.locator('.react-flow__node[data-id="mirrors"]').click();
   await expect(
     page.getByRole("heading", { name: "Segmented mirror" }),
@@ -24,7 +30,14 @@ test("research, expand, inspect evidence, reopen and revoke a shared map", async
   await expect(page.getByText("8 concepts", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText("8 concepts", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await page.getByRole("link", { name: "Burrow home" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Dig into a question." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "New burrow", exact: true }).click();
+  await expect(prompt).toBeFocused();
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await page.getByRole("button", { name: "Past holes", exact: true }).click();
   await page.getByRole("button", { name: /The Webb observatory/ }).click();
   await page.getByRole("button", { name: "Share map" }).click();
   await page.getByRole("button", { name: "Create link" }).click();
@@ -48,6 +61,13 @@ test("research, expand, inspect evidence, reopen and revoke a shared map", async
 test("mobile map and accessible list", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Ready to burrow?" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.goto("/demo");
   await page.getByRole("button", { name: "List", exact: true }).click();
   await page
     .locator(".concept-list")
