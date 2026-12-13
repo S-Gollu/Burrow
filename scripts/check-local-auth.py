@@ -64,16 +64,39 @@ if __name__ == "__main__":
         inference="extractive",
     )
     token = sign_in(settings)
+    other = {"Authorization": "Bearer " + sign_in(settings)}
+    guest = {"X-Burrow-Guest": uuid4().hex + uuid4().hex}
     with TestClient(create_app(config)) as client:
         auth = {"Authorization": "Bearer " + token}
         assert client.get("/api/sessions", headers=auth).json() == []
         assert client.get("/api/sessions", headers={"X-Burrow-Local": "a" * 64}).status_code == 401
-        job = client.post("/api/runs", headers=auth, json={"topic": "Webb", "request_id": str(uuid4())})
+        job = client.post(
+            "/api/runs", headers=guest, json={"topic": "Webb", "request_id": str(uuid4())}
+        )
         assert job.status_code == 202
-        stream = client.get("/api/runs/" + job.json()["run_id"] + "/events", headers=auth)
+        stream = client.get("/api/runs/" + job.json()["run_id"] + "/events", headers=guest)
         assert "event: complete" in stream.text
-        saved = client.get("/api/sessions/" + job.json()["session_id"], headers=auth)
-        assert len(saved.json()["graph"]["nodes"]) == 6
-    print(
-        "Local magic-link sign-in, bearer validation, guest rejection and PostgreSQL readback passed."
-    )
+        temporary = "/api/sessions/" + job.json()["session_id"]
+        assert client.post(temporary + "/save", headers=guest).status_code == 401
+        saved = client.post(temporary + "/save", headers=auth | guest)
+        saved.raise_for_status()
+        path = "/api/sessions/" + saved.json()["id"]
+        assert client.get(path, headers=other).status_code == 404
+        assert client.post(path + "/share", headers=other, json={"enabled": True}).status_code == 404
+
+    # A fresh API has no guest or event state. Only the saved copy should survive.
+    with TestClient(create_app(config)) as client:
+        assert client.get(temporary, headers=guest).status_code == 404
+        # PostgreSQL returns edges by endpoint. Node order and all evidence must persist.
+        expected = saved.json()
+        expected["graph"]["edges"].sort(key=lambda e: (e["source"], e["target"]))
+        assert client.get(path, headers=auth).json() == expected
+        assert client.get("/api/sessions", headers=auth).json()[0]["id"] == saved.json()["id"]
+        share = client.post(path + "/share", headers=auth, json={"enabled": True})
+        share.raise_for_status()
+        link = "/api/shared/" + saved.json()["id"]
+        reader = {"Authorization": "Share " + share.json()["share_key"]}
+        assert client.get(link, headers=reader).json()["graph"] == expected["graph"]
+        client.post(path + "/share", headers=auth, json={"enabled": False}).raise_for_status()
+        assert client.get(link, headers=reader).status_code == 404
+    print("Local email sign-in, guest save, account isolation, restart, sharing and revocation passed.")

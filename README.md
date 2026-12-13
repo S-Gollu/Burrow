@@ -78,6 +78,8 @@ scripts/dev-ranker.sh
 
 Open [Branch rankings](http://127.0.0.1:5177/?view=rankers) and choose **Edit question** to try your own wording against the same candidates. Edited questions have no relevance labels. The comparison uses local data and the local API on port 8027. This separate workspace skips hosted credentials and stores maps under `.burrow/ranker-state`. Outside the comparison page, starting live research still sends search terms to Wikipedia. Expanding a live map uses the trained ranker to select up to three new concepts. The bundled Webb demo follows its fixed graph.
 
+After training, `scripts/dev.sh` also detects MiniLM and `.burrow/models/wikiqa.pt` in the main private workspace. Guests and signed-in users can try it by expanding a non-Webb topic. Look for **Branch ranker · Source excerpt** on new concepts. The health endpoint reports `branch_ranking` as `wikiqa`. An initial signed-in search can still use the configured inference provider. Ranked expansions use the CPU model and cited excerpts. Run `BURROW_BRANCH_MODEL='' scripts/dev.sh` to disable the ranker. The Supabase workspace never serves the raw WikiQA test cases.
+
 See [the experiment and limitations](BENCHMARKS.md#branch-ranking) and [the split preparation code](benchmarks/wikiqa.py).
 
 With the local ranker workspace running and Playwright installed, run `BURROW_TEST_WIKIQA=1 npm test -- --grep "rerank local WikiQA"` to check live reranking on a narrow screen.
@@ -91,7 +93,7 @@ With the local ranker workspace running and Playwright installed, run `BURROW_TE
 
 `scripts/setup-embeddings.sh` installs PyTorch and downloads the pinned MiniLM weights. Restart `scripts/dev.sh` to enable semantic ranking automatically. Lexical ranking is available on a plain CPU installation.
 
-The backend uses PyTorch to embed the question and retrieved passages with MiniLM. Burrow ranks passages by cosine similarity and uses the same embeddings to spot near-duplicate concept labels during expansion. The Supabase guest flow uses word overlap for ranking and cited Wikipedia excerpts for the map.
+The backend uses PyTorch to embed the question and retrieved passages with MiniLM. Burrow ranks passages by cosine similarity and uses the same embeddings to spot near-duplicate concept labels during expansion. Supabase guests use cited Wikipedia excerpts. They use word overlap by default and the local models when the trained checkpoint is available.
 
 On an Apple Silicon Mac with a compatible macOS 15+ runtime, run `scripts/setup-metal.sh` once to install the separate vLLM environment and pinned 4-bit Qwen weights. Then run the following in separate terminals, stopping the initial dev server first.
 
@@ -139,7 +141,7 @@ npx supabase migration up --local
 .venv/bin/python scripts/dev-supabase.py
 ```
 
-Stop an existing native Burrow web/API process before starting the authenticated one. Start a guest map, choose **Sign in to save**, then open the link from [Mailpit](http://127.0.0.1:54324) in the browser where you ran the prompt. Guest maps use Wikipedia excerpts and stay available for 24 hours or until the API restarts. The launcher takes public and server-only settings from local CLI status. The local development credentials and Mailpit are intended for loopback use. `PYTHONPATH=apps/api .venv/bin/python scripts/check-local-auth.py` checks local email verification, API identity and persistence. [Schema and migrations](supabase/migrations/)
+Stop an existing native Burrow web/API process before starting the authenticated one. Start a guest map, choose **Sign in to save**, then open the link from [Mailpit](http://127.0.0.1:54324) in the browser where you ran the prompt. Guest maps use Wikipedia excerpts and stay available for 24 hours or until the API restarts. The launcher takes public and server-only settings from local CLI status. The local development credentials and Mailpit are intended for loopback use. `PYTHONPATH=apps/api .venv/bin/python scripts/check-local-auth.py` uses two local email accounts to verify guest saving, access isolation, persistence across an API restart, sharing and revocation. [Schema and migrations](supabase/migrations/)
 
 </details>
 

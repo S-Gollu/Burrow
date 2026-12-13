@@ -148,6 +148,10 @@ test("mobile map and accessible list", async ({ page }) => {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
   await page.goto("/demo");
+  const mirror = page.locator('.react-flow__node[data-id="mirrors"]');
+  await expect
+    .poll(async () => (await mirror.boundingBox())?.height ?? 0)
+    .toBeGreaterThan(40);
   await page.getByRole("button", { name: "List", exact: true }).click();
   await page
     .locator(".concept-list")
@@ -190,6 +194,10 @@ test("bundled demo expands and resets without an API", async ({ page }) => {
     0,
   );
   expect(requests).toEqual([]);
+  await page.getByRole("link", { name: "Burrow home" }).click();
+  await expect(
+    page.getByRole("link", { name: /Compare branch rankers/ }),
+  ).toBeVisible();
 });
 
 test("cross-links stay available in the inspector", async ({ page }) => {

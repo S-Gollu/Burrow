@@ -88,13 +88,17 @@ class Pipeline:
         else:
             ranked = await asyncio.to_thread(self.ranker.rank, query, passages)
         emit("progress", {"stage": "Linking concepts"})
-        try:
-            findings = await infer(
-                self.client, self.config, topic if not parent else parent.label, ranked
-            )
-        except ResearchError:
-            emit("progress", {"stage": "Model unavailable. Using source excerpts"})
+        if rank_expansion:
+            # Preserve the learned ordering and exact source text even in an LLM workspace.
             findings = extractive(ranked)
+        else:
+            try:
+                findings = await infer(
+                    self.client, self.config, topic if not parent else parent.label, ranked
+                )
+            except ResearchError:
+                emit("progress", {"stage": "Model unavailable. Using source excerpts"})
+                findings = extractive(ranked)
         if not findings:
             raise ResearchError("No supported concepts were found.")
         documents = {p.id: p for p in ranked}

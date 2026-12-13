@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import {
   Background,
   Handle,
@@ -58,7 +58,13 @@ const BranchNode = memo(function BranchNode({ data }: NodeProps<MapNode>) {
   );
 });
 const types = { concept: BranchNode };
-function layout(graph: Graph) {
+const narrow = window.matchMedia("(max-width: 680px)");
+function subscribeToWidth(update: () => void) {
+  narrow.addEventListener("change", update);
+  return () => narrow.removeEventListener("change", update);
+}
+
+function layout(graph: Graph, compact: boolean) {
   const root = graph.nodes[0];
   const byId = new Map(
     graph.nodes.map((node, index) => [node.id, { node, index }]),
@@ -97,7 +103,10 @@ function layout(graph: Graph) {
       place(child, column + 1),
     );
     const row = rows.length ? (rows[0] + rows[rows.length - 1]) / 2 : nextRow++;
-    positions.set(node.id, { x: column * 222, y: row * 64 });
+    positions.set(node.id, {
+      x: column * (compact ? 134 : 222),
+      y: row * (compact ? 74 : 64),
+    });
     return row;
   }
   for (const node of graph.nodes) {
@@ -136,7 +145,8 @@ function MapInner({
 }) {
   const { fitView, zoomIn, zoomOut, viewportInitialized } = useReactFlow();
   const ready = useNodesInitialized();
-  const arranged = useMemo(() => layout(graph), [graph]);
+  const compact = useSyncExternalStore(subscribeToWidth, () => narrow.matches);
+  const arranged = useMemo(() => layout(graph, compact), [graph, compact]);
   const lastFit = useRef<{ key: string; topic: string; count: number } | null>(
     null,
   );
@@ -162,6 +172,7 @@ function MapInner({
       source: e.source,
       target: e.target,
       type: "smoothstep",
+      pathOptions: { offset: 8 },
       className:
         path.has(e.target) || e.source === selected ? "active-branch" : "",
       ariaLabel: e.relation,
@@ -188,33 +199,35 @@ function MapInner({
     }
   }, [ready, viewportInitialized, arranged, graph.title, selected, fitView]);
   return (
-    <ReactFlow<MapNode>
-      nodes={nodes}
-      edges={edges}
-      nodeTypes={types}
-      fitView
-      fitViewOptions={overview}
-      minZoom={0.18}
-      maxZoom={2.5}
-      nodeOrigin={[0.5, 0.5]}
-      nodesConnectable={false}
-      nodesDraggable={false}
-      elementsSelectable={false}
-      onNodeClick={(_, n) => select(n.id)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          const el = (e.target as HTMLElement).closest("[data-id]");
-          const id = el?.getAttribute("data-id");
-          if (id && graph.nodes.some((n) => n.id === id)) {
-            e.preventDefault();
-            select(id);
+    <>
+      <ReactFlow<MapNode>
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={types}
+        fitView
+        fitViewOptions={overview}
+        minZoom={0.18}
+        maxZoom={2.5}
+        nodeOrigin={[0.5, 0.5]}
+        nodesConnectable={false}
+        nodesDraggable={false}
+        elementsSelectable={false}
+        onNodeClick={(_, n) => select(n.id)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            const el = (e.target as HTMLElement).closest("[data-id]");
+            const id = el?.getAttribute("data-id");
+            if (id && graph.nodes.some((n) => n.id === id)) {
+              e.preventDefault();
+              select(id);
+            }
           }
-        }
-      }}
-      nodesFocusable
-      zoomOnDoubleClick={false}
-    >
-      <Background gap={24} size={0.9} color="#d3dbd1" />
+        }}
+        nodesFocusable
+        zoomOnDoubleClick={false}
+      >
+        <Background gap={24} size={0.9} color="#d3dbd1" />
+      </ReactFlow>
       <div className="map-controls">
         <button
           title="Zoom out"
@@ -238,7 +251,7 @@ function MapInner({
           <Focus />
         </button>
       </div>
-    </ReactFlow>
+    </>
   );
 }
 export function KnowledgeMap(props: Parameters<typeof MapInner>[0]) {

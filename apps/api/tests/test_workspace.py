@@ -128,6 +128,23 @@ def test_local_branch_expansion(config, monkeypatch, checkpoint, report_name):
             assert graph["sources"][node["citations"][0]]["quote"] == case["candidates"][i]["text"]
 
 
+def test_private_ranker_configuration(monkeypatch):
+    for name in ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "DATABASE_URL"):
+        monkeypatch.setenv(name, "test")
+    monkeypatch.setenv("BURROW_EMBEDDING_PATH", "minilm")
+    monkeypatch.setenv("BURROW_BRANCH_MODEL", "wikiqa.pt")
+    monkeypatch.setenv("BURROW_INFERENCE", "vt_arc")
+    monkeypatch.setenv("VT_ARC_API_KEY", "test")
+    monkeypatch.setenv("BURROW_ALLOW_PAID", "0")
+    monkeypatch.setenv("BURROW_PUBLIC", "0")
+    assert Config.load().branch_model == "wikiqa.pt"
+    for name in ("BURROW_ALLOW_PAID", "BURROW_PUBLIC"):
+        with monkeypatch.context() as env:
+            env.setenv(name, "1")
+            with pytest.raises(RuntimeError, match="Branch ranking"):
+                Config.load()
+
+
 def test_private_expand_share_revoke_and_replay(config):
     a, b = ({"X-Burrow-Local": x * 64} for x in "ab")
     with TestClient(create_app(config)) as c:
@@ -164,7 +181,8 @@ def test_private_expand_share_revoke_and_replay(config):
         assert finish(c, a, c.post("/api/runs", headers=a, json=body).json())["id"] == sid
 
 
-def test_guest_run_stays_private_until_saved(config, monkeypatch):
+@pytest.mark.parametrize("ranked", [False, True])
+def test_guest_run_stays_private_until_saved(config, monkeypatch, ranked):
     owner, other = str(uuid4()), str(uuid4())
     guest = {"X-Burrow-Guest": "a" * 64}
     stranger = {"X-Burrow-Guest": "b" * 64}
@@ -180,7 +198,8 @@ def test_guest_run_stays_private_until_saved(config, monkeypatch):
 
     async def retrieve(client, settings, query):
         provider_settings.append((settings.source, settings.inference, settings.allow_paid))
-        return list(example().sources.values())[:3]
+        rows = list(example().sources.values())
+        return rows[:3] if len(provider_settings) == 1 else rows[3:]
 
     monkeypatch.setattr(httpx.AsyncClient, "get", auth_user)
     monkeypatch.setattr("burrow.app.PostgresStore", lambda dsn: FileStore(config.data))
@@ -193,7 +212,22 @@ def test_guest_run_stays_private_until_saved(config, monkeypatch):
         inference="vt_arc",
         allow_paid=True,
     )
+    if ranked:
+        models = ROOT / ".burrow/models"
+        if not (models / "wikiqa.pt").exists() or not (models / "minilm/model.safetensors").exists():
+            pytest.skip("Requires locally trained WikiQA weights")
+        pytest.importorskip("torch")
+        settings = replace(
+            settings,
+            source="wikipedia",
+            allow_paid=False,
+            model_path=str(models / "minilm"),
+            branch_model=str(models / "wikiqa.pt"),
+        )
     with TestClient(create_app(settings)) as c:
+        assert c.get("/api/branches/wikiqa", headers=account).status_code == 404
+        assert c.post("/api/branches/compare", headers=account, json={}).status_code == 404
+        assert c.get("/api/health").json()["branch_ranking"] == ("wikiqa" if ranked else None)
         _, run = begin(c, guest, "infrared astronomy")
         temp = finish(c, guest, run)
         sid = temp["id"]
@@ -216,6 +250,10 @@ def test_guest_run_stays_private_until_saved(config, monkeypatch):
         assert expanded_run.status_code == 202
         expanded = finish(c, guest, expanded_run.json())
         assert expanded["revision"] == 2
+        if ranked:
+            new = expanded["graph"]["nodes"][len(temp["graph"]["nodes"]) :]
+            assert 1 <= len(new) <= 3
+            assert all(n["method"] == "Branch ranker · Source excerpt" for n in new)
         saved = c.post(path + "/save", headers=account | guest).json()
         assert saved["graph"] == expanded["graph"]
         assert saved["id"] != sid

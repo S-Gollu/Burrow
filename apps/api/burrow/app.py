@@ -87,12 +87,16 @@ def create_app(config=None):
             source="wikipedia",
             inference="extractive",
             allow_paid=False,
-            model_path="",
+            model_path=cfg.model_path if cfg.branch_model else "",
             branch_model="",
         ),
         None,
         client,
     )
+    # Share only the CPU models. Guest research never receives the account store or providers.
+    if cfg.branch_model:
+        guest_pipeline.ranker = pipeline.ranker
+        guest_pipeline.branch_model = pipeline.branch_model
     guests: dict[tuple[str, str], tuple[float, Session]] = {}
     runs: dict[str, Run] = {}
     rate = {}
@@ -219,13 +223,16 @@ def create_app(config=None):
             "source": cfg.source,
             "inference": cfg.inference,
             "ranking": "minilm" if cfg.model_path else "lexical",
+            "branch_ranking": ("wikiqa" if pipeline.branch_model.uses_wikiqa else "synthetic")
+            if pipeline.branch_model is not None
+            else None,
         }
 
     @app.get("/api/example")
     def get_example():
         return example()
 
-    if pipeline.branch_model is not None:
+    if pipeline.branch_model is not None and not cfg.auth_url:
         comparison_slots = asyncio.Semaphore(2)
 
         @app.get("/api/branches/wikiqa")

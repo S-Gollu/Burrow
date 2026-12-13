@@ -37,7 +37,7 @@ const shareMatch = location.hash.match(
   /^#share\/([0-9a-f-]{36})\/([\w-]{32,64})$/,
 );
 const demoOnly = import.meta.env.VITE_PUBLIC_DEMO === "1";
-const demo = location.pathname === "/demo";
+const demo = ["/demo", "/demo/"].includes(location.pathname);
 const readonly = !demo && !demoOnly && Boolean(shareMatch);
 const canResearch = !readonly && !demo && !demoOnly;
 const reopen = new URLSearchParams(location.search).get("view") === "map";
@@ -410,11 +410,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a
-          className="brand"
-          href={demo ? "/demo" : "/"}
-          aria-label="Burrow home"
-        >
+        <a className="brand" href="/" aria-label="Burrow home">
           BURROW
         </a>
         {canResearch && (!usesAuth || user) && (
@@ -429,6 +425,16 @@ export default function App() {
           </nav>
         )}
         <div className="top-actions">
+          {demoOnly && (
+            <a
+              className="project-link"
+              href="https://github.com/S-Gollu/Burrow"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub <ArrowUpRight size={15} />
+            </a>
+          )}
           {demo && (
             <button
               className="share-button"
@@ -476,11 +482,20 @@ export default function App() {
             Burrow turns your question into a map of ideas. Open any finding to
             read the passage it came from.
           </p>
-          <p>
-            In a typical AI chat, follow-ups pile up in a thread. Burrow lets
-            you follow one idea deeper and still see how it connects to the
-            rest.
-          </p>
+          {demoOnly ? (
+            <p>
+              Follow a branch of the Webb telescope map back to NASA’s evidence.
+              Then see how Burrow’s PyTorch model ranks passages against MiniLM
+              and keyword search. This demo uses a curated map and saved
+              results.
+            </p>
+          ) : (
+            <p>
+              In a typical AI chat, follow-ups pile up in a thread. Burrow lets
+              you follow one idea deeper and still see how it connects to the
+              rest.
+            </p>
+          )}
           {busy ? (
             <div className="welcome-action">
               <span role="status">
@@ -503,7 +518,7 @@ export default function App() {
               Ready to burrow? <ArrowRight size={18} />
             </button>
           )}
-          {canResearch && !busy && (
+          {(canResearch || demoOnly) && !busy && (
             <a className="compare-link" href="/?view=rankers">
               Compare branch rankers <ArrowUpRight size={15} />
             </a>
@@ -628,9 +643,18 @@ export default function App() {
                   ) : (
                     <span>
                       <Compass size={13} />
-                      {view === "map"
-                        ? "Drag to pan · Scroll to zoom"
-                        : "Select a concept to read its field notes"}
+                      {view === "map" ? (
+                        <>
+                          <span className="pointer-hint">
+                            Drag to pan · Scroll to zoom
+                          </span>
+                          <span className="touch-hint">
+                            Drag to pan · Pinch to zoom
+                          </span>
+                        </>
+                      ) : (
+                        "Select a concept to read its field notes"
+                      )}
                     </span>
                   )}
                   {busy ? (

@@ -1,10 +1,16 @@
 # Roadmap
 
+## Portfolio release · December 13, 2026
+
+- The private workspace detects a trained WikiQA checkpoint for both guest and signed-in expansions. Public deployments reject that checkpoint. MiniLM and keyword search still work without a trained ranker.
+- Two local Supabase email accounts verified saving a guest map, isolation, readback after an API restart, sharing and revocation. Hosted email delivery still needs a real user.
+- The standalone build links the map, aggregate results, training curve and GitHub. Browser checks exercised evidence, expansion and reset at 320, 390 and 1,440 pixels. A captioned walkthrough covers the map and both evaluation outcomes.
+
 ## Local milestone · December 12, 2026
 
 | Area | Implemented and exercised | Remaining evidence |
 | --- | --- | --- |
-| Branch ranking | Local expansions use a PyTorch model trained on 8,275 human WikiQA judgments. [Measurements](BENCHMARKS.md#branch-ranking) compare the prior synthetic model, MiniLM and keyword search on 237 WikiQA questions, 20 synthetic questions and 8 Webb questions. The local workspace supports edited questions and inspecting errors. | Collect independent judgments on real Burrow expansion candidates. Measure cross-article ranking, abstention and the effect of each feature before changing the main workspace. |
+| Branch ranking | Local expansions use a PyTorch model trained on 8,275 human WikiQA judgments. [Measurements](BENCHMARKS.md#branch-ranking) compare the prior synthetic model, MiniLM and keyword search on 237 WikiQA questions, 20 synthetic questions and 8 Webb questions. The local workspace supports edited questions and inspecting errors. | Collect independent judgments on real Burrow expansion candidates. Measure cross-article ranking, abstention and the effect of each feature before claiming an improvement on live branches. |
 | Research product | Introduction page, **New burrow** prompt entry, progress streaming, expandable React Flow map, evidence view, and **Past holes** for reopening saved maps. The canvas groups concepts by branch and focuses on the expanded branch. Field notes list all relationships for the selected concept. The Supabase workspace supports temporary guest maps, saving after sign-in and revocable read-only sharing. | Public URL acceptance on desktop and mobile. |
 | Research quality | Free Wikipedia retrieval, lexical and MiniLM ranking, cached passages, semantic concept merging, structured inference and a source-excerpt fallback. A live plate tectonics query produced four model-selected source sentences. Expansion persisted five nodes with verified verbatim evidence. | Audit label and edge support on held-out topics. |
 | Identity and storage | Supabase local magic-link delivery, verified identity, PostgreSQL persistence, schema migrations and private ownership. Isolated DB tests exercise pgvector, access isolation and revision conflicts. | Hosted project provisioned at a quoted $0/month. Both migrations applied and all nine tables checked for row-level security and lack of direct browser-role access. Local API connects to hosted Postgres using the session pooler, hostname-verified TLS and a scoped login. Hosted Auth settings responded successfully. A real sign-in and restore rehearsal are pending. |

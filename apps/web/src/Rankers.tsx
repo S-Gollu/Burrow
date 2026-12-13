@@ -15,7 +15,8 @@ const methods = [
   ["minilm", "MiniLM"],
   ["keyword", "Keyword"],
 ] as const;
-const live = import.meta.env.VITE_BRANCH_LAB === "1";
+const demoOnly = import.meta.env.VITE_PUBLIC_DEMO === "1";
+const live = !demoOnly && import.meta.env.VITE_BRANCH_LAB === "1";
 const { training } = report;
 const datasets = {
   wikiqa: "WikiQA",
@@ -254,8 +255,8 @@ export default function Rankers() {
         <a href="/" className="brand" aria-label="Burrow home">
           BURROW
         </a>
-        <a href="/" className="rank-back">
-          <ArrowLeft size={15} /> Workspace
+        <a href={demoOnly ? "/demo" : "/"} className="rank-back">
+          <ArrowLeft size={15} /> {demoOnly ? "Explore the map" : "Workspace"}
         </a>
       </header>
       <main className="rankers">
@@ -279,7 +280,7 @@ export default function Rankers() {
         </div>
         <p className="rank-description">
           {dataset === "wikiqa"
-            ? `${count} real questions with ${training.splits.test.rows.toLocaleString("en-US")} human judgments. Which sentence answers the question?`
+            ? `Burrow’s PyTorch model ranked a correct answer first on ${(summary.burrow.top1 * 100).toFixed(1)}% of ${count} held-out questions. MiniLM scored ${(summary.minilm.top1 * 100).toFixed(1)}% on the same sentences. Each question draws from one article.`
             : webb
               ? "8 questions about Webb. Each has one reference answer among 11 NASA passages."
               : "20 questions across 10 synthetic topics. Each has two useful branches among six candidates."}
@@ -365,7 +366,7 @@ export default function Rankers() {
           <p className="rank-description" role="status">
             {live
               ? error || "Loading local examples…"
-              : "WikiQA examples stay on the training machine. Start the local ranker workspace to explore them, or select another set above."}
+              : "Choose Webb passages or Synthetic to inspect individual rankings. WikiQA examples stay on the training machine."}
           </p>
         ) : (
           <>

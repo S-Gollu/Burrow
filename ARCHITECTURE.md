@@ -31,9 +31,11 @@ flowchart LR
 
 The CPU training script exports a checkpoint for the backend and a separate JSON report for the browser. The browser loads that report on demand. The default API needs neither PyTorch nor the checkpoint.
 
-With `BURROW_BRANCH_MODEL` set, the local file-backed API loads the checkpoint at startup and checks the feature order and MiniLM revision. The first search uses MiniLM. On expansion the WikiQA model scores each candidate title and passage using the original question and selected label. The previous synthetic model also used the first cited passage. The pipeline then applies concept merging and citation checks and adds at most three new concepts.
+With `BURROW_BRANCH_MODEL` set, the private API (file storage or Supabase) loads the checkpoint at startup and checks the feature order and MiniLM revision. The first search uses MiniLM. On expansion the WikiQA model scores each candidate title and passage using the original question and selected label. The previous synthetic model also used the first cited passage. The pipeline then applies concept merging and citation checks and adds at most three new concepts.
 
-The local comparison endpoint requires the workspace token and accepts 2–30 candidates to cover the largest WikiQA lists. It returns a permutation per ranker and saves no map. Only the local WikiQA workspace serves test examples from `.burrow/data/wikiqa-test.json`. The web build includes aggregate WikiQA metrics and the existing transfer examples. The retrieved corpus, model weights and question-level WikiQA files stay outside Git.
+The development launcher detects the local WikiQA checkpoint and MiniLM. Guests and signed-in users share the CPU models. Guest queries always use Wikipedia and excerpts. Signed-in users can use their configured inference provider for the initial map. Ranked expansions use the ordered source excerpts directly, preserving the learned order and avoiding an extra inference request. Public and paid configurations reject a branch checkpoint.
+
+Only the file-backed workspace exposes the comparison and WikiQA routes. The local comparison endpoint requires the workspace token and accepts 2–30 candidates to cover the largest WikiQA lists. It returns a permutation per ranker and saves no map. Only the local WikiQA workspace serves test examples from `.burrow/data/wikiqa-test.json`. The web build includes aggregate WikiQA metrics and the existing transfer examples. The retrieved corpus, model weights and question-level WikiQA files stay outside Git.
 
 ## Ownership and recovery
 

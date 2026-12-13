@@ -53,7 +53,7 @@ class Config:
         if os.getenv("BURROW_PUBLIC") == "1" and not cfg.auth_url:
             raise RuntimeError("Public deployments require Supabase Auth")
         if cfg.branch_model and (
-            not cfg.model_path or cfg.auth_url or cfg.allow_paid or cfg.inference != "extractive"
+            not cfg.model_path or cfg.allow_paid or os.getenv("BURROW_PUBLIC") == "1"
         ):
-            raise RuntimeError("Branch experiments require local storage, MiniLM and excerpt mode")
+            raise RuntimeError("Branch ranking requires a private, free workspace with MiniLM")
         return cfg
