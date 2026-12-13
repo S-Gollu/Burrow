@@ -27,6 +27,12 @@ flowchart LR
 4. In model mode, FastAPI numbers source sentences, sends them as untrusted input and validates structured output against known identifiers. The local model selects a sentence, and the server copies that sentence into the explanation. The VT ARC provider also selects a verbatim sentence. The OpenAI provider may paraphrase. The model can propose a label and relationship, so a valid citation alone does not establish that those claims follow from the text. The inspector exposes the original passage for review.
 5. The pipeline merges exact concept matches and, with embeddings enabled, merges labels at cosine similarity of at least 0.94. It emits graph previews and then saves a validated revision. The curated Webb collection uses the same graph validator and storage path in the full app.
 
+## Optional local branch ranking
+
+The CPU training script exports a checkpoint for the backend and a separate JSON report for the browser. The browser loads that report on demand. The default API needs neither PyTorch nor the checkpoint.
+
+With `BURROW_BRANCH_MODEL` set, the local file-backed API loads the checkpoint at startup and checks the feature order and MiniLM revision. The first search uses MiniLM. On expansion the model scores each candidate against the original question, selected label and first cited passage. The pipeline then applies concept merging and citation checks and adds at most three new concepts. The local comparison endpoint requires the workspace token and accepts 2–12 candidates. It returns a permutation per ranker and saves no map.
+
 ## Ownership and recovery
 
 In Supabase mode, FastAPI verifies the bearer token with Auth. Each database transaction selects `burrow_api` and sets transaction-local identity. The private `burrow` schema enforces row-level security and foreign keys across sessions, nodes, edges, passages and citations. A revision check prevents overlapping graph and sharing edits from silently overwriting each other. A share token grants read access to one map, travels in the URL fragment, and is sent to the API in a header. Revocation prevents subsequent reads. A reader can retain content already delivered.

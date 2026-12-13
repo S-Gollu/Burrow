@@ -17,6 +17,7 @@ class Config:
     allow_paid: bool
     model_path: str
     origins: tuple[str, ...]
+    branch_model: str = ""
 
     @classmethod
     def load(cls):
@@ -32,6 +33,7 @@ class Config:
             tuple(
                 os.getenv("BURROW_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",")
             ),
+            os.getenv("BURROW_BRANCH_MODEL", ""),
         )
         if bool(cfg.auth_url) != bool(cfg.publishable_key) or bool(cfg.dsn) != bool(cfg.auth_url):
             raise RuntimeError("Configure Supabase URL, publishable key and database URL together")
@@ -50,4 +52,8 @@ class Config:
             raise RuntimeError("Commercial mode requires authenticated PostgreSQL storage")
         if os.getenv("BURROW_PUBLIC") == "1" and not cfg.auth_url:
             raise RuntimeError("Public deployments require Supabase Auth")
+        if cfg.branch_model and (
+            not cfg.model_path or cfg.auth_url or cfg.allow_paid or cfg.inference != "extractive"
+        ):
+            raise RuntimeError("Branch experiments require local storage, MiniLM and excerpt mode")
         return cfg

@@ -1,0 +1,318 @@
+.rank-back,
+.rank-evidence a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--green);
+}
+.rank-back {
+  margin-left: auto;
+}
+.rankers {
+  width: min(980px, 92%);
+  margin: 34px auto 60px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.rank-heading,
+.rank-guide,
+.rank-context,
+.rank-picker,
+.rank-example form,
+.rank-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rank-heading {
+  flex-wrap: wrap;
+  margin: 24px 0 10px;
+}
+.rank-heading h1 {
+  margin: 0;
+}
+.rank-heading h2 {
+  font-size: 34px;
+  line-height: 1.15;
+}
+.rank-heading label,
+.rank-guide span {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+.rank-heading input {
+  accent-color: var(--green);
+}
+.rankers .view-switch button {
+  padding: 6px 13px;
+  font-size: 14px;
+}
+.rank-description,
+.rank-context,
+.rank-guide,
+.rankers details {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.rank-description {
+  font-size: 16px;
+}
+.rankers table {
+  width: 100%;
+  margin: 14px 0 8px;
+}
+.rankers th,
+.rankers td {
+  text-align: right;
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.rankers th:first-child,
+.rankers th:nth-child(2) {
+  text-align: left;
+}
+.rankers thead {
+  color: var(--muted);
+  font-size: 13px;
+}
+.rankers th,
+.rankers h3 {
+  font-weight: 600;
+}
+.rank-score {
+  justify-content: flex-start;
+}
+.rank-score span {
+  min-width: 54px;
+  text-align: left;
+}
+.rank-score i {
+  width: min(20vw, 225px);
+  height: 8px;
+  background: #e3e9de;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.rank-score b {
+  display: block;
+  height: 100%;
+  background: #819989;
+}
+.rankers tbody tr:first-child b {
+  background: #226548;
+}
+.rank-loss {
+  max-width: 600px;
+  margin: 20px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rank-loss figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.rank-loss figcaption span {
+  color: var(--green);
+}
+.rank-loss figcaption span:last-child {
+  color: #a64f19;
+}
+.rank-loss figcaption span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 14px;
+  height: 3px;
+  margin-right: 5px;
+  background: currentColor;
+}
+.rank-loss div {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: 70px 70px auto;
+  margin: 12px 0 4px;
+}
+.rank-loss div span:last-of-type {
+  align-self: end;
+}
+.rank-loss svg {
+  grid-area: 1 / 2 / 3 / 3;
+  width: 100%;
+  height: 100%;
+  border-block: 1px solid var(--line);
+}
+.rank-loss svg * {
+  vector-effect: non-scaling-stroke;
+}
+.rank-loss input {
+  grid-column: 2;
+  margin: 6px -7px;
+  accent-color: var(--green);
+}
+.rank-loss button {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rankers summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.rankers details p {
+  max-width: 78ch;
+  margin: 8px 0;
+}
+.rank-picker,
+.rank-example form {
+  gap: 7px;
+}
+.rank-picker select,
+.rank-picker button,
+.rank-example input {
+  border: 1px solid #bbc9bb;
+  height: 42px;
+  border-radius: 6px;
+  background: white;
+  padding: 0 11px;
+}
+.rank-picker select,
+.rank-example input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 500;
+}
+.rank-context {
+  margin: 10px 0 16px;
+}
+.rank-context strong {
+  color: var(--green);
+  font-weight: 600;
+  margin-right: 6px;
+}
+.rank-guide {
+  font-size: 13px;
+  margin: 12px 0 8px;
+}
+.rank-guide span {
+  overflow-wrap: anywhere;
+}
+.rank-guide button,
+.rank-context button {
+  flex-shrink: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--green);
+}
+.rank-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.rank-columns section + section {
+  border-left: 1px solid var(--line);
+}
+.rank-columns h3 {
+  background: #edf1e9;
+  padding: 10px 15px;
+}
+.rank-columns button {
+  width: 100%;
+  min-height: 43px;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 8px 14px;
+  border-top: 1px solid #e8ede5;
+  gap: 11px;
+}
+.rank-columns button:hover {
+  background: #f5f8f3;
+}
+.rank-columns button:focus-visible {
+  outline-offset: -3px;
+}
+.rank-columns button[aria-pressed="true"] {
+  background: #e5f1e4;
+  box-shadow: inset 3px 0 #327052;
+  color: var(--green);
+  font-weight: 600;
+}
+.rank-columns button span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rank-columns svg,
+.rank-guide svg {
+  color: #20794d;
+  flex-shrink: 0;
+}
+.rank-columns svg {
+  margin-left: auto;
+}
+.rank-evidence {
+  margin-top: 20px;
+  padding-left: 16px;
+  border-left: 2px solid #8bae94;
+}
+.rank-evidence h3 {
+  font-size: 17px;
+}
+.rank-evidence p {
+  margin: 6px 0;
+  font-size: 16px;
+}
+.rank-evidence a {
+  text-decoration: underline;
+}
+.rank-evidence div {
+  color: var(--muted);
+  display: flex;
+  gap: 18px;
+  font-size: 13px;
+  margin-top: 10px;
+}
+@media (max-width: 700px) {
+  .rankers {
+    margin-top: 20px;
+  }
+  .rankers th,
+  .rankers td {
+    padding: 8px 2px;
+    font-size: 12px;
+  }
+  .rank-score i {
+    display: none;
+  }
+  .rank-columns {
+    grid-template-columns: 1fr;
+  }
+  .rank-columns section + section {
+    border-left: none;
+  }
+  .rank-heading {
+    gap: 8px;
+  }
+  .rank-context {
+    flex-wrap: wrap;
+  }
+  .rank-picker select,
+  .rank-example input {
+    font-size: 16px;
+  }
+  .rank-picker button {
+    padding: 0 7px;
+  }
+  .rank-picker select {
+    white-space: normal;
+    height: auto;
+    min-height: 62px;
+    padding: 6px;
+  }
+}

@@ -503,6 +503,11 @@ export default function App() {
               Ready to burrow? <ArrowRight size={18} />
             </button>
           )}
+          {canResearch && !busy && (
+            <a className="compare-link" href="/?view=rankers">
+              Compare branch rankers <ArrowUpRight size={15} />
+            </a>
+          )}
         </main>
       )}
       {graph && node && (!readonly || sharedReady) && (

@@ -1,0 +1,2389 @@
+{
+  "training": {
+    "topics": {
+      "train": 24,
+      "validation": 6,
+      "test": 10
+    },
+    "questions": {
+      "train": 48,
+      "validation": 12,
+      "test": 20
+    },
+    "pairs": 384,
+    "parameters": 160,
+    "seed": 31415,
+    "torch": "2.8.0",
+    "encoder": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "dataset": "0d5a7165963a4d1852dc73b56c82c26bff4cd756fb58f0ff5e5e7bd54862a357",
+    "epoch": 22,
+    "loss": [
+      [
+        0.568706,
+        0.520837
+      ],
+      [
+        0.536675,
+        0.493794
+      ],
+      [
+        0.50691,
+        0.46954
+      ],
+      [
+        0.479303,
+        0.447713
+      ],
+      [
+        0.453792,
+        0.428075
+      ],
+      [
+        0.430316,
+        0.410411
+      ],
+      [
+        0.408797,
+        0.394548
+      ],
+      [
+        0.389154,
+        0.380342
+      ],
+      [
+        0.371306,
+        0.367674
+      ],
+      [
+        0.35518,
+        0.356444
+      ],
+      [
+        0.340704,
+        0.346563
+      ],
+      [
+        0.327802,
+        0.337948
+      ],
+      [
+        0.316394,
+        0.330518
+      ],
+      [
+        0.306381,
+        0.324191
+      ],
+      [
+        0.297652,
+        0.318884
+      ],
+      [
+        0.29008,
+        0.314517
+      ],
+      [
+        0.283532,
+        0.311015
+      ],
+      [
+        0.277877,
+        0.308313
+      ],
+      [
+        0.272991,
+        0.306346
+      ],
+      [
+        0.268766,
+        0.305051
+      ],
+      [
+        0.265102,
+        0.304364
+      ],
+      [
+        0.261915,
+        0.304211
+      ],
+      [
+        0.259128,
+        0.304512
+      ],
+      [
+        0.256672,
+        0.305176
+      ],
+      [
+        0.254481,
+        0.30611
+      ],
+      [
+        0.252498,
+        0.307213
+      ],
+      [
+        0.250669,
+        0.308392
+      ],
+      [
+        0.248946,
+        0.309558
+      ],
+      [
+        0.247291,
+        0.310638
+      ],
+      [
+        0.245672,
+        0.311573
+      ],
+      [
+        0.244065,
+        0.312325
+      ],
+      [
+        0.242454,
+        0.312871
+      ],
+      [
+        0.240829,
+        0.313207
+      ],
+      [
+        0.239187,
+        0.313337
+      ],
+      [
+        0.237528,
+        0.313278
+      ],
+      [
+        0.235852,
+        0.31305
+      ],
+      [
+        0.234164,
+        0.312676
+      ],
+      [
+        0.232469,
+        0.312177
+      ],
+      [
+        0.230772,
+        0.311574
+      ],
+      [
+        0.22908,
+        0.310882
+      ],
+      [
+        0.227398,
+        0.310116
+      ],
+      [
+        0.225733,
+        0.309286
+      ]
+    ]
+  },
+  "test": {
+    "summary": {
+      "burrow": {
+        "top1": 0.85,
+        "recall": 0.95,
+        "ndcg": 0.899273
+      },
+      "minilm": {
+        "top1": 0.6,
+        "recall": 0.825,
+        "ndcg": 0.737958
+      },
+      "keyword": {
+        "top1": 0.4,
+        "recall": 0.575,
+        "ndcg": 0.507301
+      }
+    },
+    "cases": [
+      {
+        "question": "Why do earthquakes happen where plates slide sideways?",
+        "concept": "Tectonics",
+        "context": "The outer shell of Earth deforms as plates move.",
+        "candidates": [
+          {
+            "title": "Plate tectonics",
+            "text": "Earth's outer plates move and deform the crust."
+          },
+          {
+            "title": "Tectonics in architecture",
+            "text": "Architects study how construction expresses the assembly of a building."
+          },
+          {
+            "title": "Strike-slip faults",
+            "text": "Rock masses move horizontally past each other along a fracture."
+          },
+          {
+            "title": "Ocean trenches",
+            "text": "A deep trough develops where a plate bends downward."
+          },
+          {
+            "title": "Subduction zones",
+            "text": "Dense oceanic lithosphere descends into the mantle at converging margins."
+          },
+          {
+            "title": "Elastic rebound",
+            "text": "Stored strain is released suddenly when a locked fault slips."
+          }
+        ],
+        "useful": [
+          2,
+          5
+        ],
+        "order": {
+          "burrow": [
+            2,
+            5,
+            3,
+            4,
+            1,
+            0
+          ],
+          "minilm": [
+            0,
+            2,
+            3,
+            1,
+            5,
+            4
+          ],
+          "keyword": [
+            3,
+            0,
+            1,
+            2,
+            4,
+            5
+          ]
+        }
+      },
+      {
+        "question": "What happens when one ocean plate sinks under another?",
+        "concept": "Tectonics",
+        "context": "The outer shell of Earth deforms as plates move.",
+        "candidates": [
+          {
+            "title": "Plate tectonics",
+            "text": "Earth's outer plates move and deform the crust."
+          },
+          {
+            "title": "Tectonics in architecture",
+            "text": "Architects study how construction expresses the assembly of a building."
+          },
+          {
+            "title": "Strike-slip faults",
+            "text": "Rock masses move horizontally past each other along a fracture."
+          },
+          {
+            "title": "Ocean trenches",
+            "text": "A deep trough develops where a plate bends downward."
+          },
+          {
+            "title": "Subduction zones",
+            "text": "Dense oceanic lithosphere descends into the mantle at converging margins."
+          },
+          {
+            "title": "Elastic rebound",
+            "text": "Stored strain is released suddenly when a locked fault slips."
+          }
+        ],
+        "useful": [
+          3,
+          4
+        ],
+        "order": {
+          "burrow": [
+            4,
+            3,
+            2,
+            5,
+            0,
+            1
+          ],
+          "minilm": [
+            3,
+            0,
+            4,
+            2,
+            1,
+            5
+          ],
+          "keyword": [
+            3,
+            0,
+            5,
+            1,
+            2,
+            4
+          ]
+        }
+      },
+      {
+        "question": "Why does an app show obsolete data after an update?",
+        "concept": "Caching",
+        "context": "Caches keep copies of data for later requests.",
+        "candidates": [
+          {
+            "title": "Data cache",
+            "text": "A cache holds data copies for future reuse."
+          },
+          {
+            "title": "Food caching",
+            "text": "Animals hide food to retrieve in winter."
+          },
+          {
+            "title": "Cache invalidation",
+            "text": "An old entry may survive a change to the underlying record."
+          },
+          {
+            "title": "Time to live",
+            "text": "A cached response can be reused until its freshness interval expires."
+          },
+          {
+            "title": "Frequency counting",
+            "text": "Another policy drops items with the fewest recorded hits."
+          },
+          {
+            "title": "Least recently used",
+            "text": "One policy evicts the entry that has gone untouched longest."
+          }
+        ],
+        "useful": [
+          2,
+          3
+        ],
+        "order": {
+          "burrow": [
+            5,
+            4,
+            2,
+            3,
+            1,
+            0
+          ],
+          "minilm": [
+            0,
+            2,
+            3,
+            5,
+            1,
+            4
+          ],
+          "keyword": [
+            0,
+            2,
+            1,
+            3,
+            4,
+            5
+          ]
+        }
+      },
+      {
+        "question": "How should a full cache choose what to discard?",
+        "concept": "Caching",
+        "context": "Caches keep copies of data for later requests.",
+        "candidates": [
+          {
+            "title": "Data cache",
+            "text": "A cache holds data copies for future reuse."
+          },
+          {
+            "title": "Food caching",
+            "text": "Animals hide food to retrieve in winter."
+          },
+          {
+            "title": "Cache invalidation",
+            "text": "An old entry may survive a change to the underlying record."
+          },
+          {
+            "title": "Time to live",
+            "text": "A cached response can be reused until its freshness interval expires."
+          },
+          {
+            "title": "Frequency counting",
+            "text": "Another policy drops items with the fewest recorded hits."
+          },
+          {
+            "title": "Least recently used",
+            "text": "One policy evicts the entry that has gone untouched longest."
+          }
+        ],
+        "useful": [
+          4,
+          5
+        ],
+        "order": {
+          "burrow": [
+            5,
+            4,
+            3,
+            1,
+            0,
+            2
+          ],
+          "minilm": [
+            0,
+            3,
+            2,
+            1,
+            5,
+            4
+          ],
+          "keyword": [
+            2,
+            0,
+            3,
+            1,
+            4,
+            5
+          ]
+        }
+      },
+      {
+        "question": "Why do moving athletes look blurred in my photos?",
+        "concept": "Photography",
+        "context": "A camera captures an image by recording incoming light.",
+        "candidates": [
+          {
+            "title": "Shutter speed",
+            "text": "A long exposure records a moving subject at multiple positions."
+          },
+          {
+            "title": "Panning",
+            "text": "Following the runner reduces relative motion across the sensor."
+          },
+          {
+            "title": "White balance",
+            "text": "Color correction depends on the assumed illuminant."
+          },
+          {
+            "title": "Photo albums",
+            "text": "Families organize printed pictures in bound collections."
+          },
+          {
+            "title": "Camera imaging",
+            "text": "A photograph records light entering the camera."
+          },
+          {
+            "title": "Color temperature",
+            "text": "Warm lamps illuminate surfaces with more red light than daylight does."
+          }
+        ],
+        "useful": [
+          0,
+          1
+        ],
+        "order": {
+          "burrow": [
+            1,
+            2,
+            0,
+            5,
+            3,
+            4
+          ],
+          "minilm": [
+            0,
+            1,
+            4,
+            2,
+            3,
+            5
+          ],
+          "keyword": [
+            3,
+            0,
+            1,
+            2,
+            4,
+            5
+          ]
+        }
+      },
+      {
+        "question": "Why does a white wall appear orange indoors?",
+        "concept": "Photography",
+        "context": "A camera captures an image by recording incoming light.",
+        "candidates": [
+          {
+            "title": "Shutter speed",
+            "text": "A long exposure records a moving subject at multiple positions."
+          },
+          {
+            "title": "Panning",
+            "text": "Following the runner reduces relative motion across the sensor."
+          },
+          {
+            "title": "White balance",
+            "text": "Color correction depends on the assumed illuminant."
+          },
+          {
+            "title": "Photo albums",
+            "text": "Families organize printed pictures in bound collections."
+          },
+          {
+            "title": "Camera imaging",
+            "text": "A photograph records light entering the camera."
+          },
+          {
+            "title": "Color temperature",
+            "text": "Warm lamps illuminate surfaces with more red light than daylight does."
+          }
+        ],
+        "useful": [
+          2,
+          5
+        ],
+        "order": {
+          "burrow": [
+            2,
+            5,
+            1,
+            3,
+            0,
+            4
+          ],
+          "minilm": [
+            2,
+            5,
+            4,
+            0,
+            1,
+            3
+          ],
+          "keyword": [
+            4,
+            2,
+            0,
+            5,
+            1,
+            3
+          ]
+        }
+      },
+      {
+        "question": "Why does pumping a well lower the water level nearby?",
+        "concept": "Groundwater",
+        "context": "Water fills pores and cracks beneath the surface.",
+        "candidates": [
+          {
+            "title": "Mineral water brands",
+            "text": "Bottlers use distinctive labels to market spring water."
+          },
+          {
+            "title": "Hydraulic connectivity",
+            "text": "Connected pores transmit a change in pressure to adjacent locations."
+          },
+          {
+            "title": "Percolation",
+            "text": "Water moves downward through permeable rock to a saturated layer."
+          },
+          {
+            "title": "Infiltration",
+            "text": "Rainwater enters gaps in the soil at the ground surface."
+          },
+          {
+            "title": "Cone of depression",
+            "text": "Withdrawal lowers the water table most strongly around a working well."
+          },
+          {
+            "title": "Subsurface water",
+            "text": "Groundwater occupies openings in buried soil and rock."
+          }
+        ],
+        "useful": [
+          1,
+          4
+        ],
+        "order": {
+          "burrow": [
+            4,
+            1,
+            0,
+            2,
+            3,
+            5
+          ],
+          "minilm": [
+            5,
+            4,
+            1,
+            3,
+            2,
+            0
+          ],
+          "keyword": [
+            4,
+            2,
+            0,
+            3,
+            5,
+            1
+          ]
+        }
+      },
+      {
+        "question": "How does rainfall replenish an underground reservoir?",
+        "concept": "Groundwater",
+        "context": "Water fills pores and cracks beneath the surface.",
+        "candidates": [
+          {
+            "title": "Mineral water brands",
+            "text": "Bottlers use distinctive labels to market spring water."
+          },
+          {
+            "title": "Hydraulic connectivity",
+            "text": "Connected pores transmit a change in pressure to adjacent locations."
+          },
+          {
+            "title": "Percolation",
+            "text": "Water moves downward through permeable rock to a saturated layer."
+          },
+          {
+            "title": "Infiltration",
+            "text": "Rainwater enters gaps in the soil at the ground surface."
+          },
+          {
+            "title": "Cone of depression",
+            "text": "Withdrawal lowers the water table most strongly around a working well."
+          },
+          {
+            "title": "Subsurface water",
+            "text": "Groundwater occupies openings in buried soil and rock."
+          }
+        ],
+        "useful": [
+          2,
+          3
+        ],
+        "order": {
+          "burrow": [
+            2,
+            3,
+            1,
+            4,
+            5,
+            0
+          ],
+          "minilm": [
+            3,
+            2,
+            5,
+            1,
+            4,
+            0
+          ],
+          "keyword": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      },
+      {
+        "question": "How do artists make a bouncing ball feel heavy?",
+        "concept": "Animation",
+        "context": "A sequence of pictures creates the illusion of motion.",
+        "candidates": [
+          {
+            "title": "Moving pictures",
+            "text": "Animated images create apparent motion through a succession of frames."
+          },
+          {
+            "title": "Cel layers",
+            "text": "A stationary background can be reused while a foreground figure moves."
+          },
+          {
+            "title": "Animation cycles",
+            "text": "A repeating walk can be played several times with the same frames."
+          },
+          {
+            "title": "Timing and spacing",
+            "text": "Rapid acceleration and a short rebound suggest substantial weight."
+          },
+          {
+            "title": "Squash and stretch",
+            "text": "A brief deformation at impact can suggest a forceful landing."
+          },
+          {
+            "title": "Animated speech",
+            "text": "An energetic speaker may gesture while talking."
+          }
+        ],
+        "useful": [
+          3,
+          4
+        ],
+        "order": {
+          "burrow": [
+            3,
+            4,
+            1,
+            5,
+            2,
+            0
+          ],
+          "minilm": [
+            3,
+            4,
+            0,
+            5,
+            1,
+            2
+          ],
+          "keyword": [
+            3,
+            0,
+            1,
+            4,
+            2,
+            5
+          ]
+        }
+      },
+      {
+        "question": "How can animators reuse drawings to save work?",
+        "concept": "Animation",
+        "context": "A sequence of pictures creates the illusion of motion.",
+        "candidates": [
+          {
+            "title": "Moving pictures",
+            "text": "Animated images create apparent motion through a succession of frames."
+          },
+          {
+            "title": "Cel layers",
+            "text": "A stationary background can be reused while a foreground figure moves."
+          },
+          {
+            "title": "Animation cycles",
+            "text": "A repeating walk can be played several times with the same frames."
+          },
+          {
+            "title": "Timing and spacing",
+            "text": "Rapid acceleration and a short rebound suggest substantial weight."
+          },
+          {
+            "title": "Squash and stretch",
+            "text": "A brief deformation at impact can suggest a forceful landing."
+          },
+          {
+            "title": "Animated speech",
+            "text": "An energetic speaker may gesture while talking."
+          }
+        ],
+        "useful": [
+          1,
+          2
+        ],
+        "order": {
+          "burrow": [
+            1,
+            2,
+            3,
+            5,
+            4,
+            0
+          ],
+          "minilm": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            3
+          ],
+          "keyword": [
+            1,
+            4,
+            2,
+            0,
+            3,
+            5
+          ]
+        }
+      },
+      {
+        "question": "What drives circulation far below the surface?",
+        "concept": "Ocean currents",
+        "context": "Large flows move seawater around the planet.",
+        "candidates": [
+          {
+            "title": "Deep water formation",
+            "text": "Cooling and sea ice formation can produce dense polar water."
+          },
+          {
+            "title": "Electrical current",
+            "text": "Moving charge passes through a conductor."
+          },
+          {
+            "title": "Seawater circulation",
+            "text": "Ocean currents transport water over long distances."
+          },
+          {
+            "title": "Ekman transport",
+            "text": "Wind and rotation combine to move a surface layer across the wind."
+          },
+          {
+            "title": "Coriolis effect",
+            "text": "Earth's rotation deflects moving water relative to the surface."
+          },
+          {
+            "title": "Density differences",
+            "text": "Water masses sink when they become denser than their surroundings."
+          }
+        ],
+        "useful": [
+          0,
+          5
+        ],
+        "order": {
+          "burrow": [
+            0,
+            4,
+            5,
+            1,
+            3,
+            2
+          ],
+          "minilm": [
+            4,
+            2,
+            3,
+            0,
+            5,
+            1
+          ],
+          "keyword": [
+            4,
+            3,
+            2,
+            0,
+            1,
+            5
+          ]
+        }
+      },
+      {
+        "question": "Why do floating objects drift away from the wind direction?",
+        "concept": "Ocean currents",
+        "context": "Large flows move seawater around the planet.",
+        "candidates": [
+          {
+            "title": "Deep water formation",
+            "text": "Cooling and sea ice formation can produce dense polar water."
+          },
+          {
+            "title": "Electrical current",
+            "text": "Moving charge passes through a conductor."
+          },
+          {
+            "title": "Seawater circulation",
+            "text": "Ocean currents transport water over long distances."
+          },
+          {
+            "title": "Ekman transport",
+            "text": "Wind and rotation combine to move a surface layer across the wind."
+          },
+          {
+            "title": "Coriolis effect",
+            "text": "Earth's rotation deflects moving water relative to the surface."
+          },
+          {
+            "title": "Density differences",
+            "text": "Water masses sink when they become denser than their surroundings."
+          }
+        ],
+        "useful": [
+          3,
+          4
+        ],
+        "order": {
+          "burrow": [
+            4,
+            3,
+            5,
+            1,
+            2,
+            0
+          ],
+          "minilm": [
+            4,
+            3,
+            2,
+            5,
+            1,
+            0
+          ],
+          "keyword": [
+            3,
+            4,
+            0,
+            1,
+            2,
+            5
+          ]
+        }
+      },
+      {
+        "question": "How can a reader get a book the local branch lacks?",
+        "concept": "Public libraries",
+        "context": "Libraries give a community access to collections of materials.",
+        "candidates": [
+          {
+            "title": "Interlibrary loan",
+            "text": "A library can borrow a title from another institution."
+          },
+          {
+            "title": "Classification schemes",
+            "text": "Subject categories group works on similar topics."
+          },
+          {
+            "title": "Library services",
+            "text": "A community library makes its collection available to residents."
+          },
+          {
+            "title": "Software libraries",
+            "text": "Developers import reusable code into applications."
+          },
+          {
+            "title": "Call numbers",
+            "text": "Spine codes specify the location and order of each volume."
+          },
+          {
+            "title": "Purchase requests",
+            "text": "Patrons can suggest new titles for acquisition."
+          }
+        ],
+        "useful": [
+          0,
+          5
+        ],
+        "order": {
+          "burrow": [
+            5,
+            1,
+            0,
+            4,
+            2,
+            3
+          ],
+          "minilm": [
+            2,
+            0,
+            5,
+            3,
+            1,
+            4
+          ],
+          "keyword": [
+            0,
+            5,
+            2,
+            4,
+            1,
+            3
+          ]
+        }
+      },
+      {
+        "question": "How are books arranged so readers can find them on shelves?",
+        "concept": "Public libraries",
+        "context": "Libraries give a community access to collections of materials.",
+        "candidates": [
+          {
+            "title": "Interlibrary loan",
+            "text": "A library can borrow a title from another institution."
+          },
+          {
+            "title": "Classification schemes",
+            "text": "Subject categories group works on similar topics."
+          },
+          {
+            "title": "Library services",
+            "text": "A community library makes its collection available to residents."
+          },
+          {
+            "title": "Software libraries",
+            "text": "Developers import reusable code into applications."
+          },
+          {
+            "title": "Call numbers",
+            "text": "Spine codes specify the location and order of each volume."
+          },
+          {
+            "title": "Purchase requests",
+            "text": "Patrons can suggest new titles for acquisition."
+          }
+        ],
+        "useful": [
+          1,
+          4
+        ],
+        "order": {
+          "burrow": [
+            4,
+            5,
+            1,
+            0,
+            2,
+            3
+          ],
+          "minilm": [
+            2,
+            4,
+            5,
+            0,
+            1,
+            3
+          ],
+          "keyword": [
+            1,
+            5,
+            0,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      {
+        "question": "How can a rider climb hills with less force on the pedals?",
+        "concept": "Bicycle design",
+        "context": "Bicycles use pedals to drive wheels through a transmission.",
+        "candidates": [
+          {
+            "title": "Bearing friction",
+            "text": "Well adjusted bearings reduce resistance at rotating hubs."
+          },
+          {
+            "title": "Business cycles",
+            "text": "Economic activity alternates between expansion and contraction."
+          },
+          {
+            "title": "Crank leverage",
+            "text": "Longer crank arms give a foot more leverage at the axle."
+          },
+          {
+            "title": "Rear sprocket size",
+            "text": "A larger driven cog increases torque at the wheel for a given chain tension."
+          },
+          {
+            "title": "Bicycle drivetrain",
+            "text": "Pedaling transfers power through a drive mechanism to the wheel."
+          },
+          {
+            "title": "Tire casing",
+            "text": "A flexible casing can lose less energy as the contact patch deforms."
+          }
+        ],
+        "useful": [
+          2,
+          3
+        ],
+        "order": {
+          "burrow": [
+            0,
+            2,
+            3,
+            1,
+            4,
+            5
+          ],
+          "minilm": [
+            4,
+            2,
+            3,
+            0,
+            5,
+            1
+          ],
+          "keyword": [
+            5,
+            2,
+            4,
+            3,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "question": "Why does a road bike roll more easily on smooth pavement?",
+        "concept": "Bicycle design",
+        "context": "Bicycles use pedals to drive wheels through a transmission.",
+        "candidates": [
+          {
+            "title": "Bearing friction",
+            "text": "Well adjusted bearings reduce resistance at rotating hubs."
+          },
+          {
+            "title": "Business cycles",
+            "text": "Economic activity alternates between expansion and contraction."
+          },
+          {
+            "title": "Crank leverage",
+            "text": "Longer crank arms give a foot more leverage at the axle."
+          },
+          {
+            "title": "Rear sprocket size",
+            "text": "A larger driven cog increases torque at the wheel for a given chain tension."
+          },
+          {
+            "title": "Bicycle drivetrain",
+            "text": "Pedaling transfers power through a drive mechanism to the wheel."
+          },
+          {
+            "title": "Tire casing",
+            "text": "A flexible casing can lose less energy as the contact patch deforms."
+          }
+        ],
+        "useful": [
+          0,
+          5
+        ],
+        "order": {
+          "burrow": [
+            0,
+            5,
+            2,
+            1,
+            3,
+            4
+          ],
+          "minilm": [
+            5,
+            2,
+            0,
+            4,
+            3,
+            1
+          ],
+          "keyword": [
+            2,
+            4,
+            5,
+            3,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "question": "What distinguishes a voiced consonant from a voiceless one?",
+        "concept": "Speech sounds",
+        "context": "Spoken language uses sounds produced in the vocal tract.",
+        "candidates": [
+          {
+            "title": "Speech production",
+            "text": "Humans form speech sounds using the vocal tract."
+          },
+          {
+            "title": "Vocal fold vibration",
+            "text": "The folds oscillate during voiced portions of speech."
+          },
+          {
+            "title": "Voice onset time",
+            "text": "The delay between a stop release and the start of vibration helps distinguish consonants."
+          },
+          {
+            "title": "Formants",
+            "text": "Vocal tract resonances emphasize different bands of frequencies."
+          },
+          {
+            "title": "Public speaking",
+            "text": "A well structured talk helps listeners follow an argument."
+          },
+          {
+            "title": "Tongue position",
+            "text": "Changing the tongue height and location reshapes the resonating cavity."
+          }
+        ],
+        "useful": [
+          1,
+          2
+        ],
+        "order": {
+          "burrow": [
+            5,
+            2,
+            3,
+            1,
+            4,
+            0
+          ],
+          "minilm": [
+            1,
+            2,
+            3,
+            0,
+            5,
+            4
+          ],
+          "keyword": [
+            1,
+            4,
+            2,
+            0,
+            3,
+            5
+          ]
+        }
+      },
+      {
+        "question": "Why do vowels sound different at the same pitch?",
+        "concept": "Speech sounds",
+        "context": "Spoken language uses sounds produced in the vocal tract.",
+        "candidates": [
+          {
+            "title": "Speech production",
+            "text": "Humans form speech sounds using the vocal tract."
+          },
+          {
+            "title": "Vocal fold vibration",
+            "text": "The folds oscillate during voiced portions of speech."
+          },
+          {
+            "title": "Voice onset time",
+            "text": "The delay between a stop release and the start of vibration helps distinguish consonants."
+          },
+          {
+            "title": "Formants",
+            "text": "Vocal tract resonances emphasize different bands of frequencies."
+          },
+          {
+            "title": "Public speaking",
+            "text": "A well structured talk helps listeners follow an argument."
+          },
+          {
+            "title": "Tongue position",
+            "text": "Changing the tongue height and location reshapes the resonating cavity."
+          }
+        ],
+        "useful": [
+          3,
+          5
+        ],
+        "order": {
+          "burrow": [
+            5,
+            3,
+            2,
+            1,
+            4,
+            0
+          ],
+          "minilm": [
+            3,
+            2,
+            0,
+            5,
+            1,
+            4
+          ],
+          "keyword": [
+            0,
+            3,
+            5,
+            1,
+            2,
+            4
+          ]
+        }
+      },
+      {
+        "question": "How do woodlands return after a wildfire?",
+        "concept": "Forests",
+        "context": "Trees form the dominant vegetation in a forest.",
+        "candidates": [
+          {
+            "title": "Wood growth",
+            "text": "Photosynthesis adds carbon to trunks and branches as trees grow."
+          },
+          {
+            "title": "Soil organic matter",
+            "text": "Some carbon from dead leaves and roots persists underground."
+          },
+          {
+            "title": "Seed release",
+            "text": "Heat opens the sealed cones of some trees and disperses seeds."
+          },
+          {
+            "title": "Resprouting",
+            "text": "Surviving roots and buds can produce new shoots after burning."
+          },
+          {
+            "title": "Random forests",
+            "text": "A collection of decision trees can vote on a prediction."
+          },
+          {
+            "title": "Forest ecosystems",
+            "text": "A forest is a plant community dominated by trees."
+          }
+        ],
+        "useful": [
+          2,
+          3
+        ],
+        "order": {
+          "burrow": [
+            3,
+            1,
+            2,
+            0,
+            5,
+            4
+          ],
+          "minilm": [
+            3,
+            5,
+            2,
+            0,
+            1,
+            4
+          ],
+          "keyword": [
+            5,
+            3,
+            4,
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "question": "How do forests keep carbon out of the atmosphere?",
+        "concept": "Forests",
+        "context": "Trees form the dominant vegetation in a forest.",
+        "candidates": [
+          {
+            "title": "Wood growth",
+            "text": "Photosynthesis adds carbon to trunks and branches as trees grow."
+          },
+          {
+            "title": "Soil organic matter",
+            "text": "Some carbon from dead leaves and roots persists underground."
+          },
+          {
+            "title": "Seed release",
+            "text": "Heat opens the sealed cones of some trees and disperses seeds."
+          },
+          {
+            "title": "Resprouting",
+            "text": "Surviving roots and buds can produce new shoots after burning."
+          },
+          {
+            "title": "Random forests",
+            "text": "A collection of decision trees can vote on a prediction."
+          },
+          {
+            "title": "Forest ecosystems",
+            "text": "A forest is a plant community dominated by trees."
+          }
+        ],
+        "useful": [
+          0,
+          1
+        ],
+        "order": {
+          "burrow": [
+            1,
+            0,
+            3,
+            2,
+            5,
+            4
+          ],
+          "minilm": [
+            0,
+            5,
+            1,
+            2,
+            3,
+            4
+          ],
+          "keyword": [
+            4,
+            2,
+            0,
+            1,
+            3,
+            5
+          ]
+        }
+      }
+    ]
+  },
+  "webb": {
+    "summary": {
+      "burrow": {
+        "top1": 0.875,
+        "recall": 1.0,
+        "ndcg": 0.9375
+      },
+      "minilm": {
+        "top1": 1,
+        "recall": 1.0,
+        "ndcg": 1.0
+      },
+      "keyword": {
+        "top1": 0.75,
+        "recall": 0.75,
+        "ndcg": 0.75
+      }
+    },
+    "cases": [
+      {
+        "question": "What material on Webb's mirrors improves reflection of infrared light?",
+        "concept": "James Webb Space Telescope",
+        "context": "Webb collects infrared light from space. Its design brings together a cold telescope, a segmented mirror and scientific instruments.",
+        "candidates": [
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb’s innovative design tackles key challenges for a powerful infrared space telescope",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "James Webb Space Telescope"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "the full mirror is made from 18 hexagonal segments.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Segmented mirror"
+          },
+          {
+            "title": "Webb’s orbit",
+            "text": "it lets the telescope stay in line with the Earth as it moves around the Sun.",
+            "url": "https://science.nasa.gov/mission/webb/orbit/",
+            "label": "L2 orbit"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "The heat radiates out from between the layers, and the vacuum between the layers is a very good insulator.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Five-layer sunshield"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "The Near-Infrared Camera (NIRCam) is JWST’s primary imager in the wavelength range from 0.6 to 5 μm.",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Near-infrared camera"
+          },
+          {
+            "title": "Cosmic Cliffs in the Carina Nebula",
+            "text": "Captured in infrared light by the Near-Infrared Camera (NIRCam) on NASA’s James Webb Space Telescope, this image reveals previously obscured areas of star birth.",
+            "url": "https://images.nasa.gov/details/carina_nebula",
+            "label": "Cosmic Cliffs"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "Gold improves the mirror's reflection of infrared light.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Gold coating"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "The mirror segments are made of beryllium which gives them the required strength and light weight.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Beryllium"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "Each successive layer of the sunshield is cooler than the one below.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Radiative cooling"
+          },
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb orbits the Sun 1.5 million kilometers from the Earth.",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "Earth–Webb distance"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "It consists of two, nearly identical, fully redundant modules",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Dual modules"
+          }
+        ],
+        "useful": [
+          6
+        ],
+        "order": {
+          "burrow": [
+            7,
+            4,
+            6,
+            3,
+            8,
+            1,
+            10,
+            0,
+            5,
+            9,
+            2
+          ],
+          "minilm": [
+            6,
+            7,
+            0,
+            1,
+            8,
+            3,
+            2,
+            4,
+            9,
+            10,
+            5
+          ],
+          "keyword": [
+            6,
+            7,
+            5,
+            1,
+            8,
+            0,
+            10,
+            2,
+            3,
+            4,
+            9
+          ]
+        }
+      },
+      {
+        "question": "How far from Earth is the observatory's solar orbit in kilometers?",
+        "concept": "James Webb Space Telescope",
+        "context": "Webb collects infrared light from space. Its design brings together a cold telescope, a segmented mirror and scientific instruments.",
+        "candidates": [
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb’s innovative design tackles key challenges for a powerful infrared space telescope",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "James Webb Space Telescope"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "the full mirror is made from 18 hexagonal segments.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Segmented mirror"
+          },
+          {
+            "title": "Webb’s orbit",
+            "text": "it lets the telescope stay in line with the Earth as it moves around the Sun.",
+            "url": "https://science.nasa.gov/mission/webb/orbit/",
+            "label": "L2 orbit"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "The heat radiates out from between the layers, and the vacuum between the layers is a very good insulator.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Five-layer sunshield"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "The Near-Infrared Camera (NIRCam) is JWST’s primary imager in the wavelength range from 0.6 to 5 μm.",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Near-infrared camera"
+          },
+          {
+            "title": "Cosmic Cliffs in the Carina Nebula",
+            "text": "Captured in infrared light by the Near-Infrared Camera (NIRCam) on NASA’s James Webb Space Telescope, this image reveals previously obscured areas of star birth.",
+            "url": "https://images.nasa.gov/details/carina_nebula",
+            "label": "Cosmic Cliffs"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "Gold improves the mirror's reflection of infrared light.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Gold coating"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "The mirror segments are made of beryllium which gives them the required strength and light weight.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Beryllium"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "Each successive layer of the sunshield is cooler than the one below.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Radiative cooling"
+          },
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb orbits the Sun 1.5 million kilometers from the Earth.",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "Earth–Webb distance"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "It consists of two, nearly identical, fully redundant modules",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Dual modules"
+          }
+        ],
+        "useful": [
+          9
+        ],
+        "order": {
+          "burrow": [
+            9,
+            4,
+            10,
+            8,
+            2,
+            5,
+            3,
+            0,
+            1,
+            7,
+            6
+          ],
+          "minilm": [
+            9,
+            2,
+            5,
+            4,
+            0,
+            8,
+            3,
+            1,
+            6,
+            7,
+            10
+          ],
+          "keyword": [
+            2,
+            1,
+            4,
+            9,
+            3,
+            8,
+            6,
+            5,
+            7,
+            0,
+            10
+          ]
+        }
+      },
+      {
+        "question": "What insulating space separates the layers of the thermal shield?",
+        "concept": "James Webb Space Telescope",
+        "context": "Webb collects infrared light from space. Its design brings together a cold telescope, a segmented mirror and scientific instruments.",
+        "candidates": [
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb’s innovative design tackles key challenges for a powerful infrared space telescope",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "James Webb Space Telescope"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "the full mirror is made from 18 hexagonal segments.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Segmented mirror"
+          },
+          {
+            "title": "Webb’s orbit",
+            "text": "it lets the telescope stay in line with the Earth as it moves around the Sun.",
+            "url": "https://science.nasa.gov/mission/webb/orbit/",
+            "label": "L2 orbit"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "The heat radiates out from between the layers, and the vacuum between the layers is a very good insulator.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Five-layer sunshield"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "The Near-Infrared Camera (NIRCam) is JWST’s primary imager in the wavelength range from 0.6 to 5 μm.",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Near-infrared camera"
+          },
+          {
+            "title": "Cosmic Cliffs in the Carina Nebula",
+            "text": "Captured in infrared light by the Near-Infrared Camera (NIRCam) on NASA’s James Webb Space Telescope, this image reveals previously obscured areas of star birth.",
+            "url": "https://images.nasa.gov/details/carina_nebula",
+            "label": "Cosmic Cliffs"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "Gold improves the mirror's reflection of infrared light.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Gold coating"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "The mirror segments are made of beryllium which gives them the required strength and light weight.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Beryllium"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "Each successive layer of the sunshield is cooler than the one below.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Radiative cooling"
+          },
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb orbits the Sun 1.5 million kilometers from the Earth.",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "Earth–Webb distance"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "It consists of two, nearly identical, fully redundant modules",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Dual modules"
+          }
+        ],
+        "useful": [
+          3
+        ],
+        "order": {
+          "burrow": [
+            3,
+            8,
+            10,
+            4,
+            1,
+            2,
+            7,
+            5,
+            6,
+            0,
+            9
+          ],
+          "minilm": [
+            3,
+            8,
+            2,
+            5,
+            10,
+            0,
+            6,
+            7,
+            1,
+            9,
+            4
+          ],
+          "keyword": [
+            6,
+            8,
+            9,
+            5,
+            3,
+            7,
+            1,
+            10,
+            0,
+            2,
+            4
+          ]
+        }
+      },
+      {
+        "question": "Which instrument images wavelengths from 0.6 to 5 micrometers?",
+        "concept": "James Webb Space Telescope",
+        "context": "Webb collects infrared light from space. Its design brings together a cold telescope, a segmented mirror and scientific instruments.",
+        "candidates": [
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb’s innovative design tackles key challenges for a powerful infrared space telescope",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "James Webb Space Telescope"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "the full mirror is made from 18 hexagonal segments.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Segmented mirror"
+          },
+          {
+            "title": "Webb’s orbit",
+            "text": "it lets the telescope stay in line with the Earth as it moves around the Sun.",
+            "url": "https://science.nasa.gov/mission/webb/orbit/",
+            "label": "L2 orbit"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "The heat radiates out from between the layers, and the vacuum between the layers is a very good insulator.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Five-layer sunshield"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "The Near-Infrared Camera (NIRCam) is JWST’s primary imager in the wavelength range from 0.6 to 5 μm.",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Near-infrared camera"
+          },
+          {
+            "title": "Cosmic Cliffs in the Carina Nebula",
+            "text": "Captured in infrared light by the Near-Infrared Camera (NIRCam) on NASA’s James Webb Space Telescope, this image reveals previously obscured areas of star birth.",
+            "url": "https://images.nasa.gov/details/carina_nebula",
+            "label": "Cosmic Cliffs"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "Gold improves the mirror's reflection of infrared light.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Gold coating"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "The mirror segments are made of beryllium which gives them the required strength and light weight.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Beryllium"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "Each successive layer of the sunshield is cooler than the one below.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Radiative cooling"
+          },
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb orbits the Sun 1.5 million kilometers from the Earth.",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "Earth–Webb distance"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "It consists of two, nearly identical, fully redundant modules",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Dual modules"
+          }
+        ],
+        "useful": [
+          4
+        ],
+        "order": {
+          "burrow": [
+            4,
+            10,
+            5,
+            6,
+            8,
+            1,
+            7,
+            3,
+            2,
+            0,
+            9
+          ],
+          "minilm": [
+            4,
+            9,
+            5,
+            6,
+            0,
+            10,
+            1,
+            7,
+            2,
+            8,
+            3
+          ],
+          "keyword": [
+            4,
+            9,
+            1,
+            3,
+            7,
+            0,
+            2,
+            5,
+            6,
+            8,
+            10
+          ]
+        }
+      },
+      {
+        "question": "Why use beryllium in a lightweight mirror?",
+        "concept": "James Webb Space Telescope",
+        "context": "Webb collects infrared light from space. Its design brings together a cold telescope, a segmented mirror and scientific instruments.",
+        "candidates": [
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb’s innovative design tackles key challenges for a powerful infrared space telescope",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "James Webb Space Telescope"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "the full mirror is made from 18 hexagonal segments.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Segmented mirror"
+          },
+          {
+            "title": "Webb’s orbit",
+            "text": "it lets the telescope stay in line with the Earth as it moves around the Sun.",
+            "url": "https://science.nasa.gov/mission/webb/orbit/",
+            "label": "L2 orbit"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "The heat radiates out from between the layers, and the vacuum between the layers is a very good insulator.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Five-layer sunshield"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "The Near-Infrared Camera (NIRCam) is JWST’s primary imager in the wavelength range from 0.6 to 5 μm.",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Near-infrared camera"
+          },
+          {
+            "title": "Cosmic Cliffs in the Carina Nebula",
+            "text": "Captured in infrared light by the Near-Infrared Camera (NIRCam) on NASA’s James Webb Space Telescope, this image reveals previously obscured areas of star birth.",
+            "url": "https://images.nasa.gov/details/carina_nebula",
+            "label": "Cosmic Cliffs"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "Gold improves the mirror's reflection of infrared light.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Gold coating"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "The mirror segments are made of beryllium which gives them the required strength and light weight.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Beryllium"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "Each successive layer of the sunshield is cooler than the one below.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Radiative cooling"
+          },
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb orbits the Sun 1.5 million kilometers from the Earth.",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "Earth–Webb distance"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "It consists of two, nearly identical, fully redundant modules",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Dual modules"
+          }
+        ],
+        "useful": [
+          7
+        ],
+        "order": {
+          "burrow": [
+            7,
+            6,
+            1,
+            8,
+            10,
+            3,
+            4,
+            2,
+            9,
+            0,
+            5
+          ],
+          "minilm": [
+            7,
+            6,
+            1,
+            8,
+            3,
+            0,
+            2,
+            4,
+            10,
+            9,
+            5
+          ],
+          "keyword": [
+            7,
+            6,
+            1,
+            0,
+            2,
+            3,
+            4,
+            5,
+            8,
+            9,
+            10
+          ]
+        }
+      },
+      {
+        "question": "How many hexagonal segments make the primary mirror?",
+        "concept": "James Webb Space Telescope",
+        "context": "Webb collects infrared light from space. Its design brings together a cold telescope, a segmented mirror and scientific instruments.",
+        "candidates": [
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb’s innovative design tackles key challenges for a powerful infrared space telescope",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "James Webb Space Telescope"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "the full mirror is made from 18 hexagonal segments.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Segmented mirror"
+          },
+          {
+            "title": "Webb’s orbit",
+            "text": "it lets the telescope stay in line with the Earth as it moves around the Sun.",
+            "url": "https://science.nasa.gov/mission/webb/orbit/",
+            "label": "L2 orbit"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "The heat radiates out from between the layers, and the vacuum between the layers is a very good insulator.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Five-layer sunshield"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "The Near-Infrared Camera (NIRCam) is JWST’s primary imager in the wavelength range from 0.6 to 5 μm.",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Near-infrared camera"
+          },
+          {
+            "title": "Cosmic Cliffs in the Carina Nebula",
+            "text": "Captured in infrared light by the Near-Infrared Camera (NIRCam) on NASA’s James Webb Space Telescope, this image reveals previously obscured areas of star birth.",
+            "url": "https://images.nasa.gov/details/carina_nebula",
+            "label": "Cosmic Cliffs"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "Gold improves the mirror's reflection of infrared light.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Gold coating"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "The mirror segments are made of beryllium which gives them the required strength and light weight.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Beryllium"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "Each successive layer of the sunshield is cooler than the one below.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Radiative cooling"
+          },
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb orbits the Sun 1.5 million kilometers from the Earth.",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "Earth–Webb distance"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "It consists of two, nearly identical, fully redundant modules",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Dual modules"
+          }
+        ],
+        "useful": [
+          1
+        ],
+        "order": {
+          "burrow": [
+            1,
+            7,
+            10,
+            8,
+            4,
+            6,
+            3,
+            2,
+            5,
+            0,
+            9
+          ],
+          "minilm": [
+            1,
+            7,
+            6,
+            2,
+            10,
+            9,
+            0,
+            5,
+            8,
+            4,
+            3
+          ],
+          "keyword": [
+            1,
+            7,
+            6,
+            4,
+            8,
+            9,
+            2,
+            3,
+            5,
+            0,
+            10
+          ]
+        }
+      },
+      {
+        "question": "Which nebula contains the Cosmic Cliffs star-forming region?",
+        "concept": "James Webb Space Telescope",
+        "context": "Webb collects infrared light from space. Its design brings together a cold telescope, a segmented mirror and scientific instruments.",
+        "candidates": [
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb’s innovative design tackles key challenges for a powerful infrared space telescope",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "James Webb Space Telescope"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "the full mirror is made from 18 hexagonal segments.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Segmented mirror"
+          },
+          {
+            "title": "Webb’s orbit",
+            "text": "it lets the telescope stay in line with the Earth as it moves around the Sun.",
+            "url": "https://science.nasa.gov/mission/webb/orbit/",
+            "label": "L2 orbit"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "The heat radiates out from between the layers, and the vacuum between the layers is a very good insulator.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Five-layer sunshield"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "The Near-Infrared Camera (NIRCam) is JWST’s primary imager in the wavelength range from 0.6 to 5 μm.",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Near-infrared camera"
+          },
+          {
+            "title": "Cosmic Cliffs in the Carina Nebula",
+            "text": "Captured in infrared light by the Near-Infrared Camera (NIRCam) on NASA’s James Webb Space Telescope, this image reveals previously obscured areas of star birth.",
+            "url": "https://images.nasa.gov/details/carina_nebula",
+            "label": "Cosmic Cliffs"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "Gold improves the mirror's reflection of infrared light.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Gold coating"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "The mirror segments are made of beryllium which gives them the required strength and light weight.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Beryllium"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "Each successive layer of the sunshield is cooler than the one below.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Radiative cooling"
+          },
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb orbits the Sun 1.5 million kilometers from the Earth.",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "Earth–Webb distance"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "It consists of two, nearly identical, fully redundant modules",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Dual modules"
+          }
+        ],
+        "useful": [
+          5
+        ],
+        "order": {
+          "burrow": [
+            5,
+            8,
+            10,
+            1,
+            2,
+            3,
+            4,
+            9,
+            7,
+            0,
+            6
+          ],
+          "minilm": [
+            5,
+            2,
+            9,
+            8,
+            1,
+            0,
+            7,
+            3,
+            4,
+            6,
+            10
+          ],
+          "keyword": [
+            5,
+            7,
+            6,
+            1,
+            8,
+            9,
+            2,
+            3,
+            4,
+            0,
+            10
+          ]
+        }
+      },
+      {
+        "question": "How many similar modules does the near-infrared camera contain?",
+        "concept": "James Webb Space Telescope",
+        "context": "Webb collects infrared light from space. Its design brings together a cold telescope, a segmented mirror and scientific instruments.",
+        "candidates": [
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb’s innovative design tackles key challenges for a powerful infrared space telescope",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "James Webb Space Telescope"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "the full mirror is made from 18 hexagonal segments.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Segmented mirror"
+          },
+          {
+            "title": "Webb’s orbit",
+            "text": "it lets the telescope stay in line with the Earth as it moves around the Sun.",
+            "url": "https://science.nasa.gov/mission/webb/orbit/",
+            "label": "L2 orbit"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "The heat radiates out from between the layers, and the vacuum between the layers is a very good insulator.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Five-layer sunshield"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "The Near-Infrared Camera (NIRCam) is JWST’s primary imager in the wavelength range from 0.6 to 5 μm.",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Near-infrared camera"
+          },
+          {
+            "title": "Cosmic Cliffs in the Carina Nebula",
+            "text": "Captured in infrared light by the Near-Infrared Camera (NIRCam) on NASA’s James Webb Space Telescope, this image reveals previously obscured areas of star birth.",
+            "url": "https://images.nasa.gov/details/carina_nebula",
+            "label": "Cosmic Cliffs"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "Gold improves the mirror's reflection of infrared light.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Gold coating"
+          },
+          {
+            "title": "Webb’s mirrors",
+            "text": "The mirror segments are made of beryllium which gives them the required strength and light weight.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-mirrors/",
+            "label": "Beryllium"
+          },
+          {
+            "title": "Webb’s sunshield",
+            "text": "Each successive layer of the sunshield is cooler than the one below.",
+            "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+            "label": "Radiative cooling"
+          },
+          {
+            "title": "James Webb Space Telescope",
+            "text": "Webb orbits the Sun 1.5 million kilometers from the Earth.",
+            "url": "https://science.nasa.gov/mission/webb/",
+            "label": "Earth–Webb distance"
+          },
+          {
+            "title": "Near-Infrared Camera",
+            "text": "It consists of two, nearly identical, fully redundant modules",
+            "url": "https://science.nasa.gov/mission/webb/nircam/",
+            "label": "Dual modules"
+          }
+        ],
+        "useful": [
+          10
+        ],
+        "order": {
+          "burrow": [
+            10,
+            4,
+            8,
+            5,
+            3,
+            1,
+            6,
+            0,
+            7,
+            2,
+            9
+          ],
+          "minilm": [
+            10,
+            4,
+            5,
+            0,
+            6,
+            1,
+            8,
+            9,
+            3,
+            2,
+            7
+          ],
+          "keyword": [
+            10,
+            4,
+            5,
+            6,
+            1,
+            8,
+            9,
+            0,
+            2,
+            3,
+            7
+          ]
+        }
+      }
+    ]
+  }
+}

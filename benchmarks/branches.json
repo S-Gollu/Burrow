@@ -1,0 +1,1882 @@
+[
+  {
+    "split": "train",
+    "concept": "River deltas",
+    "context": "A river builds a delta where it deposits sediment near its mouth.",
+    "questions": [
+      {
+        "question": "Why does a delta keep gaining land?",
+        "useful": [
+          "Sediment supply",
+          "Slowing currents"
+        ]
+      },
+      {
+        "question": "Why might people lose their homes on a delta?",
+        "useful": [
+          "Storm surges",
+          "Subsidence"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Delta formation",
+        "text": "A delta is built from material left by a river at its outlet."
+      },
+      {
+        "title": "Storm surges",
+        "text": "Coastal storms can push seawater into low villages."
+      },
+      {
+        "title": "Sediment supply",
+        "text": "Floods carry sand and silt that accumulate offshore."
+      },
+      {
+        "title": "Subsidence",
+        "text": "Sinking ground exposes settlements to high tides."
+      },
+      {
+        "title": "Delta encoding",
+        "text": "A data stream can store differences between successive values."
+      },
+      {
+        "title": "Slowing currents",
+        "text": "Water entering a lake loses speed and drops its load."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Database indexes",
+    "context": "An index maps search keys to records in a database.",
+    "questions": [
+      {
+        "question": "How do indexes accelerate range queries?",
+        "useful": [
+          "Covering indexes",
+          "B-tree leaves"
+        ]
+      },
+      {
+        "question": "Why can indexing slow down inserts?",
+        "useful": [
+          "Write amplification",
+          "Page splits"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Index lookup",
+        "text": "An index associates keys with database rows."
+      },
+      {
+        "title": "Covering indexes",
+        "text": "A query can read all requested columns from the ordered index alone."
+      },
+      {
+        "title": "Write amplification",
+        "text": "Every extra index requires another update when a row arrives."
+      },
+      {
+        "title": "B-tree leaves",
+        "text": "Linked sorted pages allow a scan between two key values."
+      },
+      {
+        "title": "Book index",
+        "text": "A printed index lists topics alongside page numbers."
+      },
+      {
+        "title": "Page splits",
+        "text": "A full leaf may need to be divided before a new key fits."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Coral reefs",
+    "context": "Coral colonies build reef structures from hard skeletons.",
+    "questions": [
+      {
+        "question": "What causes coral to lose color during heat waves?",
+        "useful": [
+          "Bleaching",
+          "Thermal stress"
+        ]
+      },
+      {
+        "question": "How does a reef protect beaches from waves?",
+        "useful": [
+          "Wave breaking",
+          "Surface roughness"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Wave breaking",
+        "text": "Shallow reef crests force incoming waves to break offshore."
+      },
+      {
+        "title": "Bleaching",
+        "text": "Corals look pale after losing the algae that supply much of their color."
+      },
+      {
+        "title": "Thermal stress",
+        "text": "Unusually warm seas disrupt the partnership between coral and algae."
+      },
+      {
+        "title": "Reef building",
+        "text": "A reef grows through the accumulation of coral skeletons."
+      },
+      {
+        "title": "Reef knot",
+        "text": "Two ends of a cord can be joined with a square knot."
+      },
+      {
+        "title": "Surface roughness",
+        "text": "Friction against irregular coral structures dissipates wave energy."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Batteries",
+    "context": "A cell stores chemical energy and supplies electrical current.",
+    "questions": [
+      {
+        "question": "Why does a rechargeable cell lose capacity with age?",
+        "useful": [
+          "Interface growth",
+          "Electrode cracking"
+        ]
+      },
+      {
+        "question": "How can a device get more voltage from cells?",
+        "useful": [
+          "Boost converter",
+          "Series wiring"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Boost converter",
+        "text": "A switching circuit raises the output above the battery voltage."
+      },
+      {
+        "title": "Series wiring",
+        "text": "Connecting opposite terminals in sequence adds cell voltages."
+      },
+      {
+        "title": "Interface growth",
+        "text": "Surface films consume active lithium over many cycles."
+      },
+      {
+        "title": "Electrode cracking",
+        "text": "Repeated expansion can disconnect particles from the current collector."
+      },
+      {
+        "title": "Drum battery",
+        "text": "The marching band's percussion section keeps the beat."
+      },
+      {
+        "title": "Electrochemical cell",
+        "text": "Chemical reactions in a battery deliver electrical energy."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Bird migration",
+    "context": "Many birds travel between seasonal habitats each year.",
+    "questions": [
+      {
+        "question": "How do birds find their direction over open water?",
+        "useful": [
+          "Star navigation",
+          "Magnetic compass"
+        ]
+      },
+      {
+        "question": "How do migrants fuel a long flight?",
+        "useful": [
+          "Stopover sites",
+          "Fat reserves"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Star navigation",
+        "text": "Night migrants can use the apparent rotation of the sky to orient themselves."
+      },
+      {
+        "title": "Stopover sites",
+        "text": "Wetlands offer insects and seeds to replenish energy between flights."
+      },
+      {
+        "title": "Fat reserves",
+        "text": "Stored lipids supply energy over long distances."
+      },
+      {
+        "title": "Seasonal journeys",
+        "text": "Migratory birds move between habitats as seasons change."
+      },
+      {
+        "title": "Magnetic compass",
+        "text": "Some species sense the orientation of Earth's magnetic field."
+      },
+      {
+        "title": "Database migration",
+        "text": "Schema changes transfer existing records to a new structure."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Sound waves",
+    "context": "Sound travels as pressure disturbances through a medium.",
+    "questions": [
+      {
+        "question": "Why does an approaching train whistle sound higher?",
+        "useful": [
+          "Wavefront spacing",
+          "Doppler effect"
+        ]
+      },
+      {
+        "question": "Why do empty halls sound echoey?",
+        "useful": [
+          "Reverberation time",
+          "Acoustic reflection"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Ocean swell",
+        "text": "Wind can generate waves that travel across an ocean basin."
+      },
+      {
+        "title": "Sound propagation",
+        "text": "Pressure variations pass through matter as acoustic waves."
+      },
+      {
+        "title": "Reverberation time",
+        "text": "Repeated reflections prolong a note after its source stops."
+      },
+      {
+        "title": "Acoustic reflection",
+        "text": "Hard walls return incident sound to the audience."
+      },
+      {
+        "title": "Wavefront spacing",
+        "text": "Each crest starts closer to the listener, shortening the wavelength ahead."
+      },
+      {
+        "title": "Doppler effect",
+        "text": "A moving source changes the frequency a listener receives."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Urban transport",
+    "context": "Cities move passengers through networks of streets and transit routes.",
+    "questions": [
+      {
+        "question": "How can cities reduce waiting at bus stops?",
+        "useful": [
+          "Headway control",
+          "Service frequency"
+        ]
+      },
+      {
+        "question": "How can a city make cycling safer at intersections?",
+        "useful": [
+          "Bicycle signals",
+          "Protected junctions"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Bicycle signals",
+        "text": "A separate light phase lets cyclists cross before motor traffic turns."
+      },
+      {
+        "title": "Cell transport",
+        "text": "Molecules travel across membranes by several mechanisms."
+      },
+      {
+        "title": "City mobility",
+        "text": "Urban transport networks carry people across cities."
+      },
+      {
+        "title": "Headway control",
+        "text": "Dispatchers adjust spacing to prevent buses from arriving together."
+      },
+      {
+        "title": "Protected junctions",
+        "text": "Corner islands separate riders from turning cars."
+      },
+      {
+        "title": "Service frequency",
+        "text": "Running more buses per hour shortens gaps between arrivals."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Rain shadows",
+    "context": "Mountains can make rainfall uneven on opposite sides of a ridge.",
+    "questions": [
+      {
+        "question": "Why does the windward slope get more rain?",
+        "useful": [
+          "Condensation",
+          "Orographic lift"
+        ]
+      },
+      {
+        "question": "Why is the sheltered side dry?",
+        "useful": [
+          "Moisture loss",
+          "Descending air"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Condensation",
+        "text": "Cooling air can form droplets that grow into precipitation."
+      },
+      {
+        "title": "Orographic lift",
+        "text": "A barrier forces humid air upward until it cools."
+      },
+      {
+        "title": "Shadow puppets",
+        "text": "A silhouette appears when a figure blocks a light source."
+      },
+      {
+        "title": "Mountain rainfall",
+        "text": "A ridge can leave one side much wetter than the other."
+      },
+      {
+        "title": "Moisture loss",
+        "text": "Air that already dropped rain on the first slope has less water left."
+      },
+      {
+        "title": "Descending air",
+        "text": "Air warms as it sinks down the leeward slope, reducing relative humidity."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Neural networks",
+    "context": "A neural network learns a mapping by adjusting connected layers of weights.",
+    "questions": [
+      {
+        "question": "How can a model avoid memorizing the training samples?",
+        "useful": [
+          "Dropout",
+          "Early stopping"
+        ]
+      },
+      {
+        "question": "Why can training very deep models stall?",
+        "useful": [
+          "Vanishing gradients",
+          "Saturated activations"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Rail network",
+        "text": "Tracks connect stations across a region."
+      },
+      {
+        "title": "Dropout",
+        "text": "Randomly masking units during training discourages fragile coadaptations."
+      },
+      {
+        "title": "Vanishing gradients",
+        "text": "Small derivatives multiply until early layers receive tiny updates."
+      },
+      {
+        "title": "Early stopping",
+        "text": "Training can end when performance on unseen validation samples declines."
+      },
+      {
+        "title": "Network training",
+        "text": "Learning changes parameters across layers of artificial neurons."
+      },
+      {
+        "title": "Saturated activations",
+        "text": "A unit at the flat end of its response curve transmits little gradient."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Pottery",
+    "context": "Ceramic vessels are shaped from clay and hardened in a kiln.",
+    "questions": [
+      {
+        "question": "How does a potter keep a bowl symmetrical while shaping it?",
+        "useful": [
+          "Even pressure",
+          "Wheel centering"
+        ]
+      },
+      {
+        "question": "Why can pottery break during firing?",
+        "useful": [
+          "Thermal gradients",
+          "Trapped moisture"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Thermal gradients",
+        "text": "Uneven heating creates stress between the center and surface."
+      },
+      {
+        "title": "Trapped moisture",
+        "text": "Water inside clay can turn to steam and build pressure."
+      },
+      {
+        "title": "Even pressure",
+        "text": "Steady hands guide the spinning wall to a consistent thickness."
+      },
+      {
+        "title": "Election pot",
+        "text": "Campaigns pool donations in a common fund."
+      },
+      {
+        "title": "Wheel centering",
+        "text": "The clay must turn around the wheel's axis without wobbling."
+      },
+      {
+        "title": "Ceramics",
+        "text": "Pottery is made by shaping and firing clay."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Wind turbines",
+    "context": "Rotating blades convert some of the energy in moving air to electricity.",
+    "questions": [
+      {
+        "question": "How do modern turbines regulate output in strong winds?",
+        "useful": [
+          "Pitch control",
+          "Generator control"
+        ]
+      },
+      {
+        "question": "How does a row of turbines affect machines downwind?",
+        "useful": [
+          "Turbulence",
+          "Wake deficit"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Pitch control",
+        "text": "Turning blades away from the wind limits aerodynamic torque."
+      },
+      {
+        "title": "Turbulence",
+        "text": "Irregular flow behind a rotor creates fluctuating loads on the next machine."
+      },
+      {
+        "title": "Wind generation",
+        "text": "A turbine uses a rotor to make electricity from wind."
+      },
+      {
+        "title": "Wake deficit",
+        "text": "Rotors extract energy and leave slower air behind."
+      },
+      {
+        "title": "Generator control",
+        "text": "Changing electrical torque regulates rotor speed and power."
+      },
+      {
+        "title": "Wind section",
+        "text": "An orchestra groups instruments played by blowing air."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Language change",
+    "context": "A language changes as speakers pass speech patterns across generations.",
+    "questions": [
+      {
+        "question": "How do words from other languages enter everyday speech?",
+        "useful": [
+          "Bilingual communities",
+          "Loanwords"
+        ]
+      },
+      {
+        "question": "How does pronunciation drift across generations?",
+        "useful": [
+          "Phonetic reduction",
+          "Sound shifts"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Linguistic evolution",
+        "text": "Languages evolve through changes in how successive generations speak."
+      },
+      {
+        "title": "Programming languages",
+        "text": "Compilers translate formal instructions into machine code."
+      },
+      {
+        "title": "Phonetic reduction",
+        "text": "Speakers may shorten frequently repeated syllables over time."
+      },
+      {
+        "title": "Bilingual communities",
+        "text": "People who use two languages can carry expressions between groups."
+      },
+      {
+        "title": "Sound shifts",
+        "text": "A community can gradually change the articulation of a vowel."
+      },
+      {
+        "title": "Loanwords",
+        "text": "Speakers adopt terms encountered through contact with other communities."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Optical lenses",
+    "context": "A lens bends light to form an image.",
+    "questions": [
+      {
+        "question": "Why do bright edges show colored fringes?",
+        "useful": [
+          "Dispersion",
+          "Chromatic aberration"
+        ]
+      },
+      {
+        "question": "How can a camera keep more of a scene sharp?",
+        "useful": [
+          "Aperture stop",
+          "Hyperfocal distance"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Aperture stop",
+        "text": "A narrower opening reduces blur from objects away from the focus plane."
+      },
+      {
+        "title": "Dispersion",
+        "text": "Glass bends different wavelengths by different amounts."
+      },
+      {
+        "title": "Image formation",
+        "text": "Refraction in lenses produces images."
+      },
+      {
+        "title": "Hyperfocal distance",
+        "text": "Choosing a suitable focus point extends acceptable sharpness toward infinity."
+      },
+      {
+        "title": "Lentils",
+        "text": "Small edible pulses are often shaped like a lens."
+      },
+      {
+        "title": "Chromatic aberration",
+        "text": "Red and blue rays can focus in separate planes."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Soil erosion",
+    "context": "Loose surface material can be carried away by water or wind.",
+    "questions": [
+      {
+        "question": "How do plants keep topsoil in place during storms?",
+        "useful": [
+          "Root networks",
+          "Canopy interception"
+        ]
+      },
+      {
+        "question": "How can farmers slow runoff on steep slopes?",
+        "useful": [
+          "Contour plowing",
+          "Terracing"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Topsoil loss",
+        "text": "Erosion removes surface soil through wind and water."
+      },
+      {
+        "title": "Contour plowing",
+        "text": "Furrows running across a slope interrupt downhill flow."
+      },
+      {
+        "title": "Root networks",
+        "text": "Roots bind soil particles into more stable clumps."
+      },
+      {
+        "title": "Canopy interception",
+        "text": "Leaves break the impact of raindrops before they hit bare ground."
+      },
+      {
+        "title": "Brand erosion",
+        "text": "A company can lose customer trust over time."
+      },
+      {
+        "title": "Terracing",
+        "text": "Level steps shorten the distance water flows downhill."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Music rhythm",
+    "context": "Rhythm arranges musical events in time.",
+    "questions": [
+      {
+        "question": "What makes a rhythm feel offbeat?",
+        "useful": [
+          "Anticipation",
+          "Syncopation"
+        ]
+      },
+      {
+        "question": "How can musicians stay in time together?",
+        "useful": [
+          "Metronome",
+          "Conducting"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Metronome",
+        "text": "A regular click provides a common pulse during rehearsal."
+      },
+      {
+        "title": "Anticipation",
+        "text": "A note begins just before the beat listeners expect."
+      },
+      {
+        "title": "Rhythmic timing",
+        "text": "Rhythm describes the timing of sounds within music."
+      },
+      {
+        "title": "Syncopation",
+        "text": "Accents shift away from the expected strong beats."
+      },
+      {
+        "title": "Circadian rhythm",
+        "text": "A daily cycle helps regulate sleep and wakefulness."
+      },
+      {
+        "title": "Conducting",
+        "text": "Gestures communicate tempo and the start of each beat."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Cloud storage",
+    "context": "Remote servers keep files available over a network.",
+    "questions": [
+      {
+        "question": "How can files survive a disk failure?",
+        "useful": [
+          "Erasure coding",
+          "Replication"
+        ]
+      },
+      {
+        "question": "Why does opening a remote file take time?",
+        "useful": [
+          "Cold storage",
+          "Network latency"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Erasure coding",
+        "text": "Redundant data fragments allow reconstruction after losing a drive."
+      },
+      {
+        "title": "Cold storage",
+        "text": "An archived object may have to be restored to active storage before reading."
+      },
+      {
+        "title": "Replication",
+        "text": "Multiple machines hold separate copies of an object."
+      },
+      {
+        "title": "Network latency",
+        "text": "Round trips to a distant server delay the first byte."
+      },
+      {
+        "title": "Cloud droplets",
+        "text": "Tiny suspended water droplets scatter visible light."
+      },
+      {
+        "title": "Online storage",
+        "text": "Cloud services keep data on remote machines."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Glaciers",
+    "context": "A glacier is a moving mass of ice formed from accumulated snow.",
+    "questions": [
+      {
+        "question": "What lets a glacier move downhill?",
+        "useful": [
+          "Ice deformation",
+          "Basal sliding"
+        ]
+      },
+      {
+        "question": "How can we tell where the ice used to end?",
+        "useful": [
+          "Trimline",
+          "Terminal moraine"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Trimline",
+        "text": "A change in weathering can show the old margin of ice on a valley wall."
+      },
+      {
+        "title": "Terminal moraine",
+        "text": "A ridge of debris marks a former glacier front."
+      },
+      {
+        "title": "Glacial ice",
+        "text": "Compacted snow becomes a slowly moving body of ice."
+      },
+      {
+        "title": "Ice deformation",
+        "text": "Under sustained stress, crystals change shape and the glacier flows."
+      },
+      {
+        "title": "Basal sliding",
+        "text": "Liquid water at the bed can help ice slip over rock."
+      },
+      {
+        "title": "Ice hockey",
+        "text": "Players skate on a frozen surface."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Sorting algorithms",
+    "context": "Sorting places records in order by a chosen key.",
+    "questions": [
+      {
+        "question": "How can I sort a file larger than memory?",
+        "useful": [
+          "Replacement selection",
+          "External merge sort"
+        ]
+      },
+      {
+        "question": "Which sorts keep equal keys in their original order?",
+        "useful": [
+          "Stable merging",
+          "Insertion sort"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Stable merging",
+        "text": "Taking the left element first on a tie preserves order across runs."
+      },
+      {
+        "title": "Record sorting",
+        "text": "A sort rearranges values according to a key."
+      },
+      {
+        "title": "Mail sorting",
+        "text": "Post offices separate letters into delivery routes."
+      },
+      {
+        "title": "Insertion sort",
+        "text": "Moving a record only past larger keys keeps ties stable."
+      },
+      {
+        "title": "Replacement selection",
+        "text": "A memory heap can produce long sorted runs for later merging."
+      },
+      {
+        "title": "External merge sort",
+        "text": "Sorted chunks on disk are combined in a streaming pass."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Solar eclipses",
+    "context": "The Moon passes between Earth and the Sun during a solar eclipse.",
+    "questions": [
+      {
+        "question": "Why do some observers see a ring of sunlight?",
+        "useful": [
+          "Apparent diameter",
+          "Annular eclipse"
+        ]
+      },
+      {
+        "question": "Why does totality last only a few minutes in one place?",
+        "useful": [
+          "Umbra width",
+          "Shadow speed"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Apparent diameter",
+        "text": "A distant Moon can appear too small to cover the solar disk."
+      },
+      {
+        "title": "Literary eclipse",
+        "text": "A new author can overshadow an older writer."
+      },
+      {
+        "title": "Umbra width",
+        "text": "A narrow region of full shadow takes little time to pass a fixed point."
+      },
+      {
+        "title": "Solar alignment",
+        "text": "A solar eclipse occurs when the Moon moves in front of the Sun."
+      },
+      {
+        "title": "Shadow speed",
+        "text": "The orbiting Moon sweeps its shadow rapidly over Earth's surface."
+      },
+      {
+        "title": "Annular eclipse",
+        "text": "An observer beyond the tip of the full shadow sees a bright rim."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Agricultural irrigation",
+    "context": "Irrigation supplies water to crops when rainfall is insufficient.",
+    "questions": [
+      {
+        "question": "How can farms reduce water lost before it reaches roots?",
+        "useful": [
+          "Canal lining",
+          "Drip lines"
+        ]
+      },
+      {
+        "question": "Why do salts build up in irrigated fields?",
+        "useful": [
+          "Poor drainage",
+          "Evaporation"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Canal lining",
+        "text": "An impermeable channel limits seepage during transport."
+      },
+      {
+        "title": "Crop watering",
+        "text": "Farmers use irrigation to supplement rain."
+      },
+      {
+        "title": "Irrigation history",
+        "text": "Records describe ancient canal projects."
+      },
+      {
+        "title": "Drip lines",
+        "text": "Small outlets deliver water directly beside each plant."
+      },
+      {
+        "title": "Poor drainage",
+        "text": "Salts accumulate when water cannot carry them below the root zone."
+      },
+      {
+        "title": "Evaporation",
+        "text": "Water leaves the surface while dissolved minerals remain."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Computer graphics",
+    "context": "Rendering calculates the image of a virtual scene.",
+    "questions": [
+      {
+        "question": "How do games smooth jagged edges?",
+        "useful": [
+          "Temporal antialiasing",
+          "Multisampling"
+        ]
+      },
+      {
+        "question": "How are convincing reflections produced?",
+        "useful": [
+          "Ray tracing",
+          "Environment maps"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Temporal antialiasing",
+        "text": "Combining samples from successive frames reduces flickering outlines."
+      },
+      {
+        "title": "Multisampling",
+        "text": "A pixel can combine coverage from several positions along a boundary."
+      },
+      {
+        "title": "Graphic novels",
+        "text": "Illustrated panels tell a story in sequence."
+      },
+      {
+        "title": "Ray tracing",
+        "text": "A reflected ray samples the scene in the mirror direction."
+      },
+      {
+        "title": "Image rendering",
+        "text": "Graphics software creates pictures from a scene description."
+      },
+      {
+        "title": "Environment maps",
+        "text": "A texture stores surrounding views for a shiny surface to sample."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Ancient trade",
+    "context": "Merchants carried goods between distant communities.",
+    "questions": [
+      {
+        "question": "How do archaeologists reconstruct old exchange routes?",
+        "useful": [
+          "Shipwreck cargoes",
+          "Provenance analysis"
+        ]
+      },
+      {
+        "question": "How did merchants settle transactions across long distances?",
+        "useful": [
+          "Coin weights",
+          "Bills of exchange"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Sports trades",
+        "text": "Teams swap players during a season."
+      },
+      {
+        "title": "Coin weights",
+        "text": "Standard masses helped merchants assess unfamiliar currency."
+      },
+      {
+        "title": "Bills of exchange",
+        "text": "A written order allowed payment in another town."
+      },
+      {
+        "title": "Shipwreck cargoes",
+        "text": "A collection of imported goods records a journey between ports."
+      },
+      {
+        "title": "Provenance analysis",
+        "text": "The chemical signature of pottery can reveal its place of manufacture."
+      },
+      {
+        "title": "Long-distance commerce",
+        "text": "Traders exchanged goods between faraway settlements."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Ocean tides",
+    "context": "The sea rises and falls in response to gravitational forces.",
+    "questions": [
+      {
+        "question": "Why is the tidal range larger at a full moon?",
+        "useful": [
+          "Spring tides",
+          "Sun–Earth–Moon geometry"
+        ]
+      },
+      {
+        "question": "Why do some bays experience especially high tides?",
+        "useful": [
+          "Basin resonance",
+          "Funnel effect"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Spring tides",
+        "text": "Solar and lunar tidal effects reinforce each other during alignment."
+      },
+      {
+        "title": "Basin resonance",
+        "text": "The natural period of a bay can amplify the incoming tidal oscillation."
+      },
+      {
+        "title": "Tidal motion",
+        "text": "Gravity produces periodic changes in sea level."
+      },
+      {
+        "title": "Funnel effect",
+        "text": "A narrowing inlet can concentrate a rising volume of water."
+      },
+      {
+        "title": "Sun–Earth–Moon geometry",
+        "text": "At full moon the Sun and Moon lie on opposite sides of Earth along one line."
+      },
+      {
+        "title": "Tide tables",
+        "text": "Printed predictions list local high and low water times."
+      }
+    ]
+  },
+  {
+    "split": "train",
+    "concept": "Paper recycling",
+    "context": "Discarded paper can be turned into fresh sheets.",
+    "questions": [
+      {
+        "question": "How is old printing ink removed?",
+        "useful": [
+          "Pulp washing",
+          "Flotation"
+        ]
+      },
+      {
+        "question": "Why do recycled sheets become weaker after many cycles?",
+        "useful": [
+          "Hornification",
+          "Fiber shortening"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Hornification",
+        "text": "Drying can make fibers less flexible and reduce bonding."
+      },
+      {
+        "title": "Research paper",
+        "text": "An academic paper reports findings from a study."
+      },
+      {
+        "title": "Pulp washing",
+        "text": "Rinsing removes fine pigment particles from a fiber suspension."
+      },
+      {
+        "title": "Recovered paper",
+        "text": "Waste sheets can be processed into new paper products."
+      },
+      {
+        "title": "Fiber shortening",
+        "text": "Repeated processing breaks long fibers into smaller pieces."
+      },
+      {
+        "title": "Flotation",
+        "text": "Air bubbles lift detached ink particles into foam."
+      }
+    ]
+  },
+  {
+    "split": "validation",
+    "concept": "Desert plants",
+    "context": "Plants in deserts face long periods with little rain.",
+    "questions": [
+      {
+        "question": "How do plants limit water loss in hot sunlight?",
+        "useful": [
+          "Waxy cuticle",
+          "Night gas exchange"
+        ]
+      },
+      {
+        "question": "How do plants capture brief bursts of rainfall?",
+        "useful": [
+          "Shallow roots",
+          "Leaf funnels"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Shallow roots",
+        "text": "A broad root mat absorbs water before it drains away."
+      },
+      {
+        "title": "Arid vegetation",
+        "text": "Desert flora survives extended dry periods."
+      },
+      {
+        "title": "Desert music",
+        "text": "Travelers describe songs associated with dry landscapes."
+      },
+      {
+        "title": "Waxy cuticle",
+        "text": "A surface coating reduces evaporation from leaves."
+      },
+      {
+        "title": "Leaf funnels",
+        "text": "Sloped leaves direct droplets toward the base of the plant."
+      },
+      {
+        "title": "Night gas exchange",
+        "text": "Some succulents open pores at night when the air is cooler."
+      }
+    ]
+  },
+  {
+    "split": "validation",
+    "concept": "Piano",
+    "context": "A piano produces notes when hammers strike strings.",
+    "questions": [
+      {
+        "question": "What sets the pitch of a piano note?",
+        "useful": [
+          "String tension",
+          "Speaking length"
+        ]
+      },
+      {
+        "question": "How can the performer sustain notes after releasing keys?",
+        "useful": [
+          "Sostenuto",
+          "Damper pedal"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "String tension",
+        "text": "Pulling a string tighter raises its vibration frequency."
+      },
+      {
+        "title": "Hammer action",
+        "text": "Piano hammers make strings vibrate to produce sound."
+      },
+      {
+        "title": "Speaking length",
+        "text": "A shorter vibrating section generally sounds higher."
+      },
+      {
+        "title": "Sostenuto",
+        "text": "A pedal holds selected dampers up while later notes can still be stopped."
+      },
+      {
+        "title": "Piano dynamics",
+        "text": "A score may ask a musician to play softly."
+      },
+      {
+        "title": "Damper pedal",
+        "text": "A foot lever lifts dampers away from the strings."
+      }
+    ]
+  },
+  {
+    "split": "validation",
+    "concept": "Railways",
+    "context": "Trains run on rails between stations.",
+    "questions": [
+      {
+        "question": "How can operators run more trains per hour?",
+        "useful": [
+          "Moving blocks",
+          "Dwell time"
+        ]
+      },
+      {
+        "question": "How do tracks accommodate temperature changes?",
+        "useful": [
+          "Expansion joints",
+          "Rail stressing"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Moving blocks",
+        "text": "Spacing based on current train positions can reduce gaps."
+      },
+      {
+        "title": "Expansion joints",
+        "text": "Gaps or sliding ends let rails change length."
+      },
+      {
+        "title": "Rail transport",
+        "text": "Rail lines carry trains from station to station."
+      },
+      {
+        "title": "Dwell time",
+        "text": "Faster boarding frees station platforms sooner."
+      },
+      {
+        "title": "Stair rail",
+        "text": "A handrail provides support beside stairs."
+      },
+      {
+        "title": "Rail stressing",
+        "text": "Continuous welded rail is fixed at a chosen neutral temperature."
+      }
+    ]
+  },
+  {
+    "split": "validation",
+    "concept": "Volcanoes",
+    "context": "Volcanoes bring molten material to the surface.",
+    "questions": [
+      {
+        "question": "Why are some eruptions explosive?",
+        "useful": [
+          "Magma viscosity",
+          "Gas expansion"
+        ]
+      },
+      {
+        "question": "How do lava flows shape broad mountains?",
+        "useful": [
+          "Shield volcanoes",
+          "Basaltic lava"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Magma viscosity",
+        "text": "Thick melts can trap gas until it escapes violently."
+      },
+      {
+        "title": "Shield volcanoes",
+        "text": "Successive fluid flows build wide gentle slopes."
+      },
+      {
+        "title": "Gas expansion",
+        "text": "Bubbles expand rapidly as pressure drops during ascent."
+      },
+      {
+        "title": "Basaltic lava",
+        "text": "Low viscosity lets molten rock spread far from its vent."
+      },
+      {
+        "title": "Volcano imagery",
+        "text": "Artists use eruptions as a symbol of anger."
+      },
+      {
+        "title": "Volcanism",
+        "text": "Melt from underground reaches the surface through volcanic vents."
+      }
+    ]
+  },
+  {
+    "split": "validation",
+    "concept": "Film editing",
+    "context": "Editors assemble individual shots into sequences.",
+    "questions": [
+      {
+        "question": "How does editing keep dialogue easy to follow?",
+        "useful": [
+          "Eyeline match",
+          "Shot reverse shot"
+        ]
+      },
+      {
+        "question": "How can a film show years passing quickly?",
+        "useful": [
+          "Ellipsis",
+          "Montage"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Eyeline match",
+        "text": "Consistent gaze direction helps viewers infer who is facing whom."
+      },
+      {
+        "title": "Ellipsis",
+        "text": "A cut can skip an interval between two periods of a character's life."
+      },
+      {
+        "title": "Editing film",
+        "text": "A sequence is assembled from separate shots."
+      },
+      {
+        "title": "Montage",
+        "text": "Short scenes compress a long sequence of events."
+      },
+      {
+        "title": "Shot reverse shot",
+        "text": "Alternating views show the speaker and listener."
+      },
+      {
+        "title": "Text editing",
+        "text": "Proofreaders correct errors in written material."
+      }
+    ]
+  },
+  {
+    "split": "validation",
+    "concept": "Bread",
+    "context": "Bread is made by baking dough.",
+    "questions": [
+      {
+        "question": "How does bread develop an airy crumb?",
+        "useful": [
+          "Gluten network",
+          "Fermentation"
+        ]
+      },
+      {
+        "question": "Why does the crust brown?",
+        "useful": [
+          "Maillard reaction",
+          "Surface drying"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Maillard reaction",
+        "text": "Heat promotes reactions between amino compounds and sugars."
+      },
+      {
+        "title": "Baking bread",
+        "text": "A loaf forms as dough bakes."
+      },
+      {
+        "title": "Surface drying",
+        "text": "Once moisture evaporates the exterior can reach higher temperatures."
+      },
+      {
+        "title": "Breadwinner",
+        "text": "A household may rely on one person for most of its income."
+      },
+      {
+        "title": "Gluten network",
+        "text": "An elastic protein mesh traps growing gas bubbles."
+      },
+      {
+        "title": "Fermentation",
+        "text": "Yeast releases carbon dioxide into dough."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Tectonics",
+    "context": "The outer shell of Earth deforms as plates move.",
+    "questions": [
+      {
+        "question": "Why do earthquakes happen where plates slide sideways?",
+        "useful": [
+          "Strike-slip faults",
+          "Elastic rebound"
+        ]
+      },
+      {
+        "question": "What happens when one ocean plate sinks under another?",
+        "useful": [
+          "Ocean trenches",
+          "Subduction zones"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Plate tectonics",
+        "text": "Earth's outer plates move and deform the crust."
+      },
+      {
+        "title": "Tectonics in architecture",
+        "text": "Architects study how construction expresses the assembly of a building."
+      },
+      {
+        "title": "Strike-slip faults",
+        "text": "Rock masses move horizontally past each other along a fracture."
+      },
+      {
+        "title": "Ocean trenches",
+        "text": "A deep trough develops where a plate bends downward."
+      },
+      {
+        "title": "Subduction zones",
+        "text": "Dense oceanic lithosphere descends into the mantle at converging margins."
+      },
+      {
+        "title": "Elastic rebound",
+        "text": "Stored strain is released suddenly when a locked fault slips."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Caching",
+    "context": "Caches keep copies of data for later requests.",
+    "questions": [
+      {
+        "question": "Why does an app show obsolete data after an update?",
+        "useful": [
+          "Cache invalidation",
+          "Time to live"
+        ]
+      },
+      {
+        "question": "How should a full cache choose what to discard?",
+        "useful": [
+          "Frequency counting",
+          "Least recently used"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Data cache",
+        "text": "A cache holds data copies for future reuse."
+      },
+      {
+        "title": "Food caching",
+        "text": "Animals hide food to retrieve in winter."
+      },
+      {
+        "title": "Cache invalidation",
+        "text": "An old entry may survive a change to the underlying record."
+      },
+      {
+        "title": "Time to live",
+        "text": "A cached response can be reused until its freshness interval expires."
+      },
+      {
+        "title": "Frequency counting",
+        "text": "Another policy drops items with the fewest recorded hits."
+      },
+      {
+        "title": "Least recently used",
+        "text": "One policy evicts the entry that has gone untouched longest."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Photography",
+    "context": "A camera captures an image by recording incoming light.",
+    "questions": [
+      {
+        "question": "Why do moving athletes look blurred in my photos?",
+        "useful": [
+          "Shutter speed",
+          "Panning"
+        ]
+      },
+      {
+        "question": "Why does a white wall appear orange indoors?",
+        "useful": [
+          "White balance",
+          "Color temperature"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Shutter speed",
+        "text": "A long exposure records a moving subject at multiple positions."
+      },
+      {
+        "title": "Panning",
+        "text": "Following the runner reduces relative motion across the sensor."
+      },
+      {
+        "title": "White balance",
+        "text": "Color correction depends on the assumed illuminant."
+      },
+      {
+        "title": "Photo albums",
+        "text": "Families organize printed pictures in bound collections."
+      },
+      {
+        "title": "Camera imaging",
+        "text": "A photograph records light entering the camera."
+      },
+      {
+        "title": "Color temperature",
+        "text": "Warm lamps illuminate surfaces with more red light than daylight does."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Groundwater",
+    "context": "Water fills pores and cracks beneath the surface.",
+    "questions": [
+      {
+        "question": "Why does pumping a well lower the water level nearby?",
+        "useful": [
+          "Hydraulic connectivity",
+          "Cone of depression"
+        ]
+      },
+      {
+        "question": "How does rainfall replenish an underground reservoir?",
+        "useful": [
+          "Percolation",
+          "Infiltration"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Mineral water brands",
+        "text": "Bottlers use distinctive labels to market spring water."
+      },
+      {
+        "title": "Hydraulic connectivity",
+        "text": "Connected pores transmit a change in pressure to adjacent locations."
+      },
+      {
+        "title": "Percolation",
+        "text": "Water moves downward through permeable rock to a saturated layer."
+      },
+      {
+        "title": "Infiltration",
+        "text": "Rainwater enters gaps in the soil at the ground surface."
+      },
+      {
+        "title": "Cone of depression",
+        "text": "Withdrawal lowers the water table most strongly around a working well."
+      },
+      {
+        "title": "Subsurface water",
+        "text": "Groundwater occupies openings in buried soil and rock."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Animation",
+    "context": "A sequence of pictures creates the illusion of motion.",
+    "questions": [
+      {
+        "question": "How do artists make a bouncing ball feel heavy?",
+        "useful": [
+          "Timing and spacing",
+          "Squash and stretch"
+        ]
+      },
+      {
+        "question": "How can animators reuse drawings to save work?",
+        "useful": [
+          "Cel layers",
+          "Animation cycles"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Moving pictures",
+        "text": "Animated images create apparent motion through a succession of frames."
+      },
+      {
+        "title": "Cel layers",
+        "text": "A stationary background can be reused while a foreground figure moves."
+      },
+      {
+        "title": "Animation cycles",
+        "text": "A repeating walk can be played several times with the same frames."
+      },
+      {
+        "title": "Timing and spacing",
+        "text": "Rapid acceleration and a short rebound suggest substantial weight."
+      },
+      {
+        "title": "Squash and stretch",
+        "text": "A brief deformation at impact can suggest a forceful landing."
+      },
+      {
+        "title": "Animated speech",
+        "text": "An energetic speaker may gesture while talking."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Ocean currents",
+    "context": "Large flows move seawater around the planet.",
+    "questions": [
+      {
+        "question": "What drives circulation far below the surface?",
+        "useful": [
+          "Deep water formation",
+          "Density differences"
+        ]
+      },
+      {
+        "question": "Why do floating objects drift away from the wind direction?",
+        "useful": [
+          "Ekman transport",
+          "Coriolis effect"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Deep water formation",
+        "text": "Cooling and sea ice formation can produce dense polar water."
+      },
+      {
+        "title": "Electrical current",
+        "text": "Moving charge passes through a conductor."
+      },
+      {
+        "title": "Seawater circulation",
+        "text": "Ocean currents transport water over long distances."
+      },
+      {
+        "title": "Ekman transport",
+        "text": "Wind and rotation combine to move a surface layer across the wind."
+      },
+      {
+        "title": "Coriolis effect",
+        "text": "Earth's rotation deflects moving water relative to the surface."
+      },
+      {
+        "title": "Density differences",
+        "text": "Water masses sink when they become denser than their surroundings."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Public libraries",
+    "context": "Libraries give a community access to collections of materials.",
+    "questions": [
+      {
+        "question": "How can a reader get a book the local branch lacks?",
+        "useful": [
+          "Interlibrary loan",
+          "Purchase requests"
+        ]
+      },
+      {
+        "question": "How are books arranged so readers can find them on shelves?",
+        "useful": [
+          "Classification schemes",
+          "Call numbers"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Interlibrary loan",
+        "text": "A library can borrow a title from another institution."
+      },
+      {
+        "title": "Classification schemes",
+        "text": "Subject categories group works on similar topics."
+      },
+      {
+        "title": "Library services",
+        "text": "A community library makes its collection available to residents."
+      },
+      {
+        "title": "Software libraries",
+        "text": "Developers import reusable code into applications."
+      },
+      {
+        "title": "Call numbers",
+        "text": "Spine codes specify the location and order of each volume."
+      },
+      {
+        "title": "Purchase requests",
+        "text": "Patrons can suggest new titles for acquisition."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Bicycle design",
+    "context": "Bicycles use pedals to drive wheels through a transmission.",
+    "questions": [
+      {
+        "question": "How can a rider climb hills with less force on the pedals?",
+        "useful": [
+          "Crank leverage",
+          "Rear sprocket size"
+        ]
+      },
+      {
+        "question": "Why does a road bike roll more easily on smooth pavement?",
+        "useful": [
+          "Bearing friction",
+          "Tire casing"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Bearing friction",
+        "text": "Well adjusted bearings reduce resistance at rotating hubs."
+      },
+      {
+        "title": "Business cycles",
+        "text": "Economic activity alternates between expansion and contraction."
+      },
+      {
+        "title": "Crank leverage",
+        "text": "Longer crank arms give a foot more leverage at the axle."
+      },
+      {
+        "title": "Rear sprocket size",
+        "text": "A larger driven cog increases torque at the wheel for a given chain tension."
+      },
+      {
+        "title": "Bicycle drivetrain",
+        "text": "Pedaling transfers power through a drive mechanism to the wheel."
+      },
+      {
+        "title": "Tire casing",
+        "text": "A flexible casing can lose less energy as the contact patch deforms."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Speech sounds",
+    "context": "Spoken language uses sounds produced in the vocal tract.",
+    "questions": [
+      {
+        "question": "What distinguishes a voiced consonant from a voiceless one?",
+        "useful": [
+          "Vocal fold vibration",
+          "Voice onset time"
+        ]
+      },
+      {
+        "question": "Why do vowels sound different at the same pitch?",
+        "useful": [
+          "Formants",
+          "Tongue position"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Speech production",
+        "text": "Humans form speech sounds using the vocal tract."
+      },
+      {
+        "title": "Vocal fold vibration",
+        "text": "The folds oscillate during voiced portions of speech."
+      },
+      {
+        "title": "Voice onset time",
+        "text": "The delay between a stop release and the start of vibration helps distinguish consonants."
+      },
+      {
+        "title": "Formants",
+        "text": "Vocal tract resonances emphasize different bands of frequencies."
+      },
+      {
+        "title": "Public speaking",
+        "text": "A well structured talk helps listeners follow an argument."
+      },
+      {
+        "title": "Tongue position",
+        "text": "Changing the tongue height and location reshapes the resonating cavity."
+      }
+    ]
+  },
+  {
+    "split": "test",
+    "concept": "Forests",
+    "context": "Trees form the dominant vegetation in a forest.",
+    "questions": [
+      {
+        "question": "How do woodlands return after a wildfire?",
+        "useful": [
+          "Seed release",
+          "Resprouting"
+        ]
+      },
+      {
+        "question": "How do forests keep carbon out of the atmosphere?",
+        "useful": [
+          "Wood growth",
+          "Soil organic matter"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "title": "Wood growth",
+        "text": "Photosynthesis adds carbon to trunks and branches as trees grow."
+      },
+      {
+        "title": "Soil organic matter",
+        "text": "Some carbon from dead leaves and roots persists underground."
+      },
+      {
+        "title": "Seed release",
+        "text": "Heat opens the sealed cones of some trees and disperses seeds."
+      },
+      {
+        "title": "Resprouting",
+        "text": "Surviving roots and buds can produce new shoots after burning."
+      },
+      {
+        "title": "Random forests",
+        "text": "A collection of decision trees can vote on a prediction."
+      },
+      {
+        "title": "Forest ecosystems",
+        "text": "A forest is a plant community dominated by trees."
+      }
+    ]
+  }
+]

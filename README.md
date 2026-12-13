@@ -19,6 +19,21 @@ Open [Burrow](http://127.0.0.1:5173). Choose **Ready to burrow?** and enter a to
 
 For a two-minute walkthrough, open [the Webb demo](http://127.0.0.1:5173/demo). Select **Segmented mirror**, inspect **Evidence**, then **Expand concept**. Use **List** for keyboard navigation or a narrow screen. The demo uses bundled NASA passages and runs entirely in the frontend. In the full workspace, enter “Webb” through **New burrow** to try saving, reopening and sharing. Links created on localhost work only for readers who can reach that same server. The Cosmic Cliffs image is credited to NASA, ESA, CSA and STScI. [Image and science background](https://images.nasa.gov/details/carina_nebula)
 
+## Compare branch rankers
+
+Choose **Compare branch rankers** on the home page to inspect the saved results. Switch between held-out topics and Webb passages, filter to **Burrow misses only**, or select a branch to read its text and compare all three ranks. This view works without model weights.
+
+To train and rerank locally, use the Python and npm setup above. Run `scripts/setup-embeddings.sh` once if PyTorch and the pinned MiniLM weights are missing. With those in place, the experiment runs offline on CPU.
+
+```sh
+HF_HUB_OFFLINE=1 PYTHONPATH=apps/api .venv/bin/python benchmarks/train_branches.py
+scripts/dev-ranker.sh
+```
+
+Open [Branch rankings](http://127.0.0.1:5177/?view=rankers) and choose **Edit question** to try your own wording against the same candidates. Edited questions have no relevance labels. The comparison uses local data and the local API on port 8027. This separate workspace skips hosted credentials and stores maps under `.burrow/ranker-state`. Outside the comparison page, starting live research still sends search terms to Wikipedia. Expanding a live map uses the trained ranker to select up to three new concepts. The bundled Webb demo follows its fixed graph.
+
+See [the experiment and limitations](BENCHMARKS.md#branch-ranking) and [the dataset](benchmarks/branches.json).
+
 ## Add semantic ranking and local inference
 
 `scripts/setup-embeddings.sh` installs PyTorch and downloads the pinned MiniLM weights. Restart `scripts/dev.sh` to enable semantic ranking automatically. Lexical ranking is available on a plain CPU installation.

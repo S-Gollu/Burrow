@@ -61,6 +61,18 @@ class ShareInput(BaseModel):
     enabled: bool
 
 
+class BranchCandidate(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    text: str = Field(min_length=1, max_length=2400)
+
+
+class BranchComparison(BaseModel):
+    question: str = Field(min_length=2, max_length=240)
+    concept: str = Field(min_length=1, max_length=120)
+    context: str = Field(min_length=1, max_length=2400)
+    candidates: list[BranchCandidate] = Field(min_length=2, max_length=12)
+
+
 def create_app(config=None):
     cfg = config or Config.load()
     store = PostgresStore(cfg.dsn) if cfg.dsn else FileStore(cfg.data)
@@ -204,6 +216,22 @@ def create_app(config=None):
     @app.get("/api/example")
     def get_example():
         return example()
+
+    if pipeline.branch_model is not None:
+        comparison_slots = asyncio.Semaphore(2)
+
+        @app.post("/api/branches/compare")
+        async def compare(body: BranchComparison, owner=owner_dependency):
+            if comparison_slots.locked():
+                raise HTTPException(429, "Another comparison is running. Retry shortly.")
+            async with comparison_slots:
+                return await asyncio.to_thread(
+                    pipeline.compare_branches,
+                    body.question,
+                    body.concept,
+                    body.context,
+                    [(c.title, c.text) for c in body.candidates],
+                )
 
     @app.get("/api/sessions")
     def history(owner=owner_dependency):

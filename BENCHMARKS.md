@@ -1,6 +1,39 @@
 # Benchmarks
 
-These measurements were collected on December 12, 2026 on an Apple M5 with 24 GB of unified memory. They answer two narrow questions. Can the ranker find a known source among eleven plausible passages? How quickly can one local model serve eight short, evidence-backed questions?
+These measurements were collected on December 12, 2026 on an Apple M5 with 24 GB of unified memory. They cover branch ranking, source retrieval and local inference.
+
+## Branch ranking
+
+The task is to pick useful next concepts given an original question and a selected concept. The [synthetic dataset](benchmarks/branches.json) has 40 topics. Each pairs two distinct questions with a shared context and six candidates. Each question labels two branches useful. The 480 binary judgments were authored together with the examples by an AI assistant. No private maps or user feedback were used.
+
+The fixed topic split puts 24 topics (48 questions) in training, 6 (12) in validation and 10 (20) in testing. Each training question yields eight comparisons, one for each useful branch paired with each distractor. The [training script](benchmarks/train_branches.py) checks for repeated questions, duplicate concepts and candidate passages shared across splits.
+
+| Evaluation | Ranker | Useful first | Recall@3 | nDCG@3 |
+| --- | --- | ---: | ---: | ---: |
+| Held-out topics | Burrow | 17/20 | 95% | 0.899 |
+| Held-out topics | MiniLM | 12/20 | 82.5% | 0.738 |
+| Held-out topics | Keyword | 8/20 | 57.5% | 0.507 |
+| Webb passages | Burrow | 7/8 | 100% | 0.938 |
+| Webb passages | MiniLM | 8/8 | 100% | 1.000 |
+| Webb passages | Keyword | 6/8 | 75% | 0.750 |
+
+Useful first counts questions with a useful top result. Recall@3 averages the fraction of labeled branches captured in the first three. nDCG@3 discounts lower positions by the base-2 logarithm of rank plus one and divides by the best possible score for that question. Scores use the same candidates in the same starting order for each method. Ties preserve that order.
+
+Keyword uses Jaccard similarity of normalized word sets. MiniLM uses cosine similarity of frozen embeddings. Both compare the question with the candidate title and passage. [Burrow](apps/api/burrow/branches.py) uses five cosine similarities and three token overlaps, including signals from the selected concept and source passage. This comparison measures the combined effect of training and additional inputs. It cannot isolate the effect of learning alone.
+
+On the sideways plate motion question, Burrow put strike-slip faults and elastic rebound first and second. MiniLM ranked plate tectonics first. On the separate [Webb questions](benchmarks/workloads.json), each with one reference among eleven NASA passages, MiniLM led. Burrow placed beryllium above the gold coating for a question about reflection. These small tests measure ordering within fixed lists. The shared synthetic writing style and labels limit conclusions about real searches. A stronger follow-up would ask independent readers to judge anonymized live candidates before seeing rankings.
+
+### Reproduction
+
+Use the [local setup](README.md#compare-branch-rankers), then run from the repository root with cached MiniLM weights.
+
+```sh
+HF_HUB_OFFLINE=1 PYTHONPATH=apps/api .venv/bin/python benchmarks/train_branches.py
+```
+
+PyTorch 2.8.0 on CPU used seed 31415, training-only feature normalization and a 160-parameter network with eight inputs, 16 tanh units and one scalar output. Full-batch AdamW (learning rate 0.01, weight decay 0.01) minimized the mean softplus of the distractor score minus the useful branch score across 384 pairs. Validation loss selected epoch 22. Training stopped at epoch 42 after 20 epochs without improvement. MiniLM weights stayed fixed.
+
+The trainer reloads the selected weights before scoring both evaluation sets. It saves the checkpoint in `.burrow/models/branch-ranker.pt` locally and writes [the browser report](apps/web/src/branch-results.json) with dataset checksum, encoder revision, training and validation loss by epoch, labels and all rankings. A repeat run produced a byte-identical report. Use `--checkpoint` and `--report` with separate paths to preserve an existing run. Restart the local API to use new weights.
 
 ## Retrieval
 

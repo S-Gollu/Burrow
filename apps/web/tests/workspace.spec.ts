@@ -5,6 +5,46 @@ import type { Graph } from "../src/types";
 const guide: Graph = JSON.parse(
   readFileSync(new URL("../src/field-guide.json", import.meta.url), "utf8"),
 );
+
+test("inspect held-out rankings and Webb evidence on a narrow screen", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Compare branch rankers/ }).click();
+  await expect(
+    page.getByRole("table", { name: "Evaluation results" }),
+  ).toContainText("MiniLM");
+  const questions = page.getByLabel("Benchmark question").locator("option");
+  await expect(questions).toHaveCount(20);
+  await page.getByRole("button", { name: "Show all 6" }).click();
+  const rankings = page.getByRole("region", { name: "Burrow ranking" });
+  await expect(rankings.getByRole("button")).toHaveCount(6);
+  await rankings.getByRole("button", { name: /Elastic rebound/ }).click();
+  await expect(page.getByRole("article")).toContainText("Stored strain");
+  await page.getByLabel("Burrow misses only").check();
+  await expect(
+    rankings.getByRole("button").first().getByLabel("Useful"),
+  ).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByText("Training and metrics").click();
+  const epoch = page.getByRole("slider", { name: "Inspect epoch" });
+  await epoch.press("Home");
+  await expect(
+    page.getByText("Loss at epoch 1", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Best validation loss/ }).click();
+  await expect(epoch).not.toHaveValue("1");
+  await page.getByRole("button", { name: "Webb passages" }).click();
+  await expect(questions).toHaveCount(8);
+  await expect(page.getByRole("link", { name: /NASA/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/science\.nasa\.gov\//,
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+
 test("research, expand, inspect evidence, reopen and revoke a shared map", async ({
   page,
   browser,

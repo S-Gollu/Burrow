@@ -1,6 +1,7 @@
 import asyncio
 import re
 from collections.abc import Callable
+from pathlib import Path
 
 from . import metrics
 from .catalog import example, field_graph, subset
@@ -13,6 +14,17 @@ class Pipeline:
     def __init__(self, config, store, client):
         self.config, self.store, self.client = config, store, client
         self.ranker = Ranker(config.model_path)
+        self.branch_model = None
+        if config.branch_model:
+            from .branches import BranchRanker
+
+            self.branch_model = BranchRanker.load(Path(config.branch_model))
+
+    def compare_branches(self, question, concept, context, candidates):
+        from .branches import features
+
+        inputs = features(self.ranker, question, concept, context, candidates)
+        return self.branch_model.compare(inputs)
 
     async def run(
         self, owner, topic, emit: Callable, graph: Graph | None = None, parent_id: str | None = None
@@ -59,7 +71,19 @@ class Pipeline:
             if self.store:
                 await asyncio.to_thread(self.store.cache, owner, key, passages)
         emit("progress", {"stage": "Ranking evidence", "count": len(passages)})
-        if self.ranker.path and hasattr(self.store, "semantic_rank"):
+        rank_expansion = parent is not None and self.branch_model is not None
+        if rank_expansion:
+            emit("progress", {"stage": "Ranking next branches"})
+            context = graph.sources[parent.citations[0]].quote
+            order = await asyncio.to_thread(
+                self.compare_branches,
+                topic,
+                parent.label,
+                context,
+                [(p.title, p.quote) for p in passages],
+            )
+            ranked = [passages[i] for i in order["burrow"]]
+        elif self.ranker.path and hasattr(self.store, "semantic_rank"):
             ranked = await asyncio.to_thread(
                 self.store.semantic_rank, owner, query, passages, self.ranker
             )
@@ -80,6 +104,7 @@ class Pipeline:
         edges = list(graph.edges) if graph else []
         sources = dict(graph.sources) if graph else {}
         anchor = parent_id
+        additions = 0
         for f in findings:
             source = documents[f.passage_id].model_copy(update={"quote": f.evidence})
             existing = next((n for n in nodes if normalized(n.label) == normalized(f.label)), None)
@@ -98,9 +123,10 @@ class Pipeline:
                     citations=[source.id],
                     category="Concept" if nodes else "Research topic",
                     depth=depth,
-                    method=f.method,
+                    method="Branch ranker · Source excerpt" if rank_expansion else f.method,
                 )
                 nodes.append(node)
+                additions += 1
                 sources[source.id] = source
             if anchor is None:
                 anchor = node.id
@@ -117,6 +143,8 @@ class Pipeline:
                     sources=sources,
                 )
                 emit("graph", {"graph": preview.model_dump()})
+            if rank_expansion and additions >= 3:
+                break
         if parent:
             next(n for n in nodes if n.id == parent.id).expanded = True
         return Graph(

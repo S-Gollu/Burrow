@@ -1,6 +1,8 @@
 import asyncio
+import hashlib
 import json
 from dataclasses import replace
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -8,7 +10,7 @@ import pytest
 from burrow.app import create_app
 from burrow.catalog import example
 from burrow.config import Config
-from burrow.models import Graph
+from burrow.models import Graph, Passage
 from burrow.providers import ResearchError, infer
 from burrow.store import Conflict, FileStore, Limit
 from fastapi.testclient import TestClient
@@ -33,6 +35,78 @@ def finish(client, headers, run):
     blocks = response.text.strip().split("\n\n")
     assert "event: complete" in blocks[-1], response.text
     return json.loads(blocks[-1].split("data: ")[1])["session"]
+
+
+ROOT = Path(__file__).resolve().parents[3]
+REPORT = ROOT / "apps/web/src/branch-results.json"
+
+
+def test_branch_dataset_and_results():
+    data = (ROOT / "benchmarks/branches.json").read_bytes()
+    report = json.loads(REPORT.read_text())
+    assert report["training"]["dataset"] == hashlib.sha256(data).hexdigest()
+    topics = json.loads(data)
+    assert len({t["concept"] for t in topics}) == len(topics)
+    test = {q["question"]: q["useful"] for t in topics if t["split"] == "test" for q in t["questions"]}
+    assert len(test) == len(report["test"]["cases"])
+    for case in report["test"]["cases"]:
+        assert [case["candidates"][i]["title"] for i in case["useful"]] == test[case["question"]]
+    for split in ("test", "webb"):
+        cases = report[split]["cases"]
+        for method in ("burrow", "minilm", "keyword"):
+            for case in cases:
+                assert sorted(case["order"][method]) == list(range(len(case["candidates"])))
+            hits = sum(c["order"][method][0] in c["useful"] for c in cases)
+            assert report[split]["summary"][method]["top1"] == round(hits / len(cases), 6)
+
+
+def test_local_branch_expansion(config, monkeypatch):
+    model_dir = ROOT / ".burrow/models"
+    weights = model_dir / "branch-ranker.pt"
+    if not weights.exists() or not (model_dir / "minilm/model.safetensors").exists():
+        pytest.skip("Run the optional local branch training first")
+    pytest.importorskip("torch")
+    settings = replace(config, model_path=str(model_dir / "minilm"), branch_model=str(weights))
+    case = json.loads(REPORT.read_text())["test"]["cases"][0]
+    inputs = {k: case[k] for k in ("question", "context", "concept", "candidates")}
+    headers = {"X-Burrow-Local": "a" * 64}
+
+    async def retrieve(client, settings, query):
+        rows = (
+            case["candidates"]
+            if query == case["concept"]
+            else [{"title": case["concept"], "text": case["context"]}]
+        )
+        return [
+            Passage(
+                title=row["title"],
+                quote=row["text"],
+                url=f"https://example.org/{i}",
+                publisher="Fixture",
+            )
+            for i, row in enumerate(rows)
+        ]
+
+    monkeypatch.setattr("burrow.pipeline.retrieve", retrieve)
+    with TestClient(create_app(settings)) as client:
+        path = "/api/branches/compare"
+        assert client.post(path, json=inputs).status_code == 401
+        invalid = {**inputs, "candidates": case["candidates"] * 3}
+        assert client.post(path, headers=headers, json=invalid).status_code == 422
+        assert client.post(path, headers=headers, json=inputs).json() == case["order"]
+        _, run = begin(client, headers, case["question"])
+        session = finish(client, headers, run)
+        root = session["graph"]["nodes"][0]
+        expand = client.post(
+            f"/api/sessions/{session['id']}/expand",
+            headers=headers,
+            json={"node_id": root["id"], "request_id": str(uuid4())},
+        )
+        graph = finish(client, headers, expand.json())["graph"]
+        for node, i in zip(graph["nodes"][1:], case["order"]["burrow"][:3], strict=True):
+            assert node["label"] == case["candidates"][i]["title"]
+            assert node["method"] == "Branch ranker · Source excerpt"
+            assert graph["sources"][node["citations"][0]]["quote"] == case["candidates"][i]["text"]
 
 
 def test_private_expand_share_revoke_and_replay(config):
