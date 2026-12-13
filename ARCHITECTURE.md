@@ -31,14 +31,16 @@ flowchart LR
 
 In Supabase mode, FastAPI verifies the bearer token with Auth. Each database transaction selects `burrow_api` and sets transaction-local identity. The private `burrow` schema enforces row-level security and foreign keys across sessions, nodes, edges, passages and citations. A revision check prevents overlapping graph and sharing edits from silently overwriting each other. A share token grants read access to one map, travels in the URL fragment, and is sent to the API in a header. Revocation prevents subsequent reads. A reader can retain content already delivered.
 
-Local guest mode uses a browser-held random token and atomic file snapshots. Use one API worker with either store. SSE progress and event replay are process-local and retained for ten minutes after completion. The browser reconnects with `Last-Event-ID`. Completed research is durable. A process restart can interrupt an unfinished run and the user may need to resubmit it. Cancellation stops the application task. Upstream providers can already have processed the request.
+In Supabase mode, guests use a separate browser-held random token to run and expand maps with Wikipedia excerpts. The API holds those maps in memory for 24 hours after their latest update. Saving requires a verified account and the original guest token. The API copies the validated graph into the account's library with a deterministic save ID so a retry reopens the same saved map. Local standalone mode uses its own browser-held token and atomic file snapshots.
+
+Use one API worker with either store. SSE progress and event replay are process-local and retained for ten minutes after completion. The browser reconnects with `Last-Event-ID`. Saved research is durable across API restarts. A restart clears guest maps and interrupts unfinished runs. Cancellation stops the application task. Upstream providers can already have processed the request.
 
 ## Limits and operational signals
 
 | Control | Current setting |
 | --- | --- |
 | Active research | One run per owner, four globally |
-| Daily research reservations | 40 per owner, 200 across the application |
+| Daily research reservations | 40 per owner, 6 per observed guest address, 200 across the application |
 | HTTP requests | 180 per minute per observed client address, per API process |
 | Graph and model bounds | 40 nodes, expansion through depth 3, 800 output tokens per model call |
 | Deadlines | 100 seconds per run, 50 seconds per inference attempt |

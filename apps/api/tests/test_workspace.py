@@ -71,6 +71,84 @@ def test_private_expand_share_revoke_and_replay(config):
         assert finish(c, a, c.post("/api/runs", headers=a, json=body).json())["id"] == sid
 
 
+def test_guest_run_stays_private_until_saved(config, monkeypatch):
+    owner, other = str(uuid4()), str(uuid4())
+    guest = {"X-Burrow-Guest": "a" * 64}
+    stranger = {"X-Burrow-Guest": "b" * 64}
+    account = {"Authorization": "Bearer " + owner}
+    other_account = {"Authorization": "Bearer " + other}
+    provider_settings = []
+
+    async def auth_user(self, url, headers):
+        assert url == "https://auth.example/auth/v1/user"
+        return httpx.Response(
+            200, json={"id": headers["Authorization"][7:]}, request=httpx.Request("GET", url)
+        )
+
+    async def retrieve(client, settings, query):
+        provider_settings.append((settings.source, settings.inference, settings.allow_paid))
+        return list(example().sources.values())[:3]
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", auth_user)
+    monkeypatch.setattr("burrow.app.PostgresStore", lambda dsn: FileStore(config.data))
+    monkeypatch.setattr("burrow.pipeline.retrieve", retrieve)
+    settings = replace(
+        config,
+        auth_url="https://auth.example",
+        dsn="test",
+        source="exa",
+        inference="vt_arc",
+        allow_paid=True,
+    )
+    with TestClient(create_app(settings)) as c:
+        _, run = begin(c, guest, "infrared astronomy")
+        temp = finish(c, guest, run)
+        sid = temp["id"]
+        path = "/api/sessions/" + sid
+        assert provider_settings == [("wikipedia", "extractive", False)]
+        assert c.get(path, headers=guest).json() == temp
+        assert c.get(path, headers=stranger).status_code == 404
+        assert c.get("/api/runs/" + run["run_id"] + "/events", headers=stranger).status_code == 404
+        assert c.get("/api/sessions", headers=guest).status_code == 401
+        assert c.get("/api/sessions", headers=account).json() == []
+        assert c.post(path + "/share", headers=guest, json={"enabled": True}).status_code == 401
+        assert c.post(path + "/save", headers=guest).status_code == 401
+        assert c.post(path + "/save", headers=account | stranger).status_code == 404
+
+        expanded_run = c.post(
+            path + "/expand",
+            headers=guest,
+            json={"node_id": temp["graph"]["nodes"][0]["id"], "request_id": str(uuid4())},
+        )
+        assert expanded_run.status_code == 202
+        expanded = finish(c, guest, expanded_run.json())
+        assert expanded["revision"] == 2
+        saved = c.post(path + "/save", headers=account | guest).json()
+        assert saved["graph"] == expanded["graph"]
+        assert saved["id"] != sid
+        assert c.post(path + "/save", headers=account | guest).json() == saved
+        assert [entry["id"] for entry in c.get("/api/sessions", headers=account).json()] == [
+            saved["id"]
+        ]
+        assert c.get("/api/sessions/" + saved["id"], headers=other_account).status_code == 404
+        assert c.get("/api/sessions/" + saved["id"], headers=guest).status_code == 404
+
+        for token in "cdef":
+            finish(c, {"X-Burrow-Guest": token * 64}, begin(c, {"X-Burrow-Guest": token * 64})[1])
+        assert (
+            c.post(
+                "/api/runs",
+                headers=stranger,
+                json={"topic": "Webb", "request_id": str(uuid4())},
+            ).status_code
+            == 429
+        )
+
+    with TestClient(create_app(settings)) as c:
+        assert c.get(path, headers=guest).status_code == 404
+        assert c.get("/api/sessions/" + saved["id"], headers=account).json() == saved
+
+
 def test_network_research_cache_and_invalid_citations(config, monkeypatch):
     calls = []
 

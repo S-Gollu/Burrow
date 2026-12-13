@@ -7,11 +7,11 @@ import secrets
 import time
 from collections import deque
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 import httpx
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
@@ -28,11 +28,18 @@ from .providers import ResearchError
 from .store import Conflict, FileStore, Limit, now
 
 log = logging.getLogger("burrow")
+GUEST_LIFETIME = 24 * 60 * 60
+
+
+@dataclass(frozen=True)
+class ResearchAccess:
+    owner: str
+    guest: bool = False
 
 
 @dataclass
 class Run:
-    owner: str
+    access: ResearchAccess
     session_id: str
     events: list = field(default_factory=list)
     signal: asyncio.Event = field(default_factory=asyncio.Event)
@@ -61,6 +68,12 @@ def create_app(config=None):
         timeout=12, headers={"User-Agent": "BurrowResearch/0.1 (educational knowledge graph)"}
     )
     pipeline = Pipeline(cfg, store, client)
+    guest_pipeline = Pipeline(
+        replace(cfg, source="wikipedia", inference="extractive", allow_paid=False, model_path=""),
+        None,
+        client,
+    )
+    guests: dict[tuple[str, str], tuple[float, Session]] = {}
     runs: dict[str, Run] = {}
     rate = {}
     admission = asyncio.Lock()
@@ -81,7 +94,13 @@ def create_app(config=None):
         CORSMiddleware,
         allow_origins=list(cfg.origins),
         allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["Authorization", "Content-Type", "X-Burrow-Local", "Last-Event-ID"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Burrow-Local",
+            "X-Burrow-Guest",
+            "Last-Event-ID",
+        ],
     )
     if not cfg.auth_url:
         app.add_middleware(
@@ -136,6 +155,30 @@ def create_app(config=None):
 
     owner_dependency = Depends(identity)
 
+    def guest_owner(token):
+        if not cfg.auth_url or not re.fullmatch(r"[0-9a-f]{64}", token):
+            raise HTTPException(401, "Guest workspace token required")
+        return str(uuid5(NAMESPACE_URL, "burrow-guest:" + token))
+
+    async def research_access(
+        authorization: str = Header(default=""),
+        x_burrow_local: str = Header(default=""),
+        x_burrow_guest: str = Header(default=""),
+    ):
+        if cfg.auth_url and x_burrow_guest:
+            return ResearchAccess(guest_owner(x_burrow_guest), guest=True)
+        return ResearchAccess(await identity(authorization, x_burrow_local))
+
+    access_dependency = Depends(research_access)
+
+    def guest_session(owner, sid):
+        key = (owner, sid)
+        expiry, result = guests.get(key, (0, None))
+        if expiry <= time.monotonic():
+            guests.pop(key, None)
+            raise KeyError(sid)
+        return result
+
     @app.exception_handler(KeyError)
     async def missing(request, exc):
         return JSONResponse({"detail": "Research session or link was not found"}, 404)
@@ -167,8 +210,24 @@ def create_app(config=None):
         return store.history(owner)
 
     @app.get("/api/sessions/{sid}")
-    def session(sid: UUID, owner=owner_dependency):
-        return store.get(owner, str(sid))
+    async def session(sid: UUID, access=access_dependency):
+        if access.guest:
+            return guest_session(access.owner, str(sid))
+        return await asyncio.to_thread(store.get, access.owner, str(sid))
+
+    @app.post("/api/sessions/{sid}/save")
+    async def save_guest(sid: UUID, owner=owner_dependency, x_burrow_guest: str = Header(default="")):
+        guest = guest_owner(x_burrow_guest)
+        saved_id = str(uuid5(UUID(owner), f"burrow-save:{guest}:{sid}"))
+        try:
+            return await asyncio.to_thread(store.get, owner, saved_id)
+        except KeyError:
+            temporary = guest_session(guest, str(sid))
+        result = temporary.model_copy(update={"id": saved_id, "share_key": None})
+        try:
+            return await asyncio.to_thread(store.save, owner, result, 0)
+        except Conflict:
+            return await asyncio.to_thread(store.get, owner, saved_id)
 
     @app.get("/api/shared/{sid}")
     def shared(sid: UUID, authorization: str = Header(default="")):
@@ -183,11 +242,13 @@ def create_app(config=None):
         return store.save(owner, s, s.revision)
 
     async def execute(run, topic, session, parent):
+        access = run.access
         with metrics.ACTIVE.track_inprogress(), metrics.WORK.time():
             try:
                 async with asyncio.timeout(100):
-                    graph = await pipeline.run(
-                        run.owner, topic, run.emit, session.graph if session else None, parent
+                    runner = guest_pipeline if access.guest else pipeline
+                    graph = await runner.run(
+                        access.owner, topic, run.emit, session.graph if session else None, parent
                     )
                     result = Session(
                         id=run.session_id,
@@ -197,9 +258,13 @@ def create_app(config=None):
                         graph=graph,
                     )
                     run.committing = True
-                    result = await asyncio.to_thread(
-                        store.save, run.owner, result, session.revision if session else 0
-                    )
+                    if access.guest:
+                        result.revision = session.revision + 1 if session else 1
+                        guests[(access.owner, result.id)] = (time.monotonic() + GUEST_LIFETIME, result)
+                    else:
+                        result = await asyncio.to_thread(
+                            store.save, access.owner, result, session.revision if session else 0
+                        )
                     run.emit("complete", {"session": result.model_dump()})
             except asyncio.CancelledError:
                 run.emit("error", {"message": "Research cancelled"})
@@ -217,18 +282,25 @@ def create_app(config=None):
                 run.ended = time.monotonic()
                 run.signal.set()
 
-    async def start(owner, request_id, topic, sid=None, parent=None):
-        rid = str(uuid5(UUID(owner), request_id))
+    async def start(access, request_id, topic, address, sid=None, parent=None):
+        rid = str(uuid5(UUID(access.owner), request_id))
         sid = sid or rid
         async with admission:
             for key in list(runs):
                 if runs[key].ended and runs[key].ended < time.monotonic() - 600:
                     del runs[key]
+            for key, (expiry, _) in list(guests.items()):
+                if expiry <= time.monotonic():
+                    del guests[key]
             if rid in runs:
+                owned_run(rid, access)
                 return {"run_id": rid, "session_id": runs[rid].session_id}
-            run = Run(owner, sid)
+            run = Run(access, sid)
             try:
-                saved = await asyncio.to_thread(store.get, owner, sid)
+                if access.guest:
+                    saved = guest_session(access.owner, sid)
+                else:
+                    saved = await asyncio.to_thread(store.get, access.owner, sid)
             except KeyError:
                 if parent:
                     raise
@@ -245,30 +317,36 @@ def create_app(config=None):
                 run.ended = time.monotonic()
             else:
                 active = [r for r in runs.values() if not r.ended]
-                if len(active) >= 4 or any(r.owner == owner for r in active):
+                if len(active) >= 4 or any(r.access == access for r in active):
                     raise HTTPException(429, "A research run is already active. Try again shortly.")
-                await asyncio.to_thread(store.reserve, owner)
+                if access.guest:
+                    bucket = str(uuid5(NAMESPACE_URL, "burrow-guest-address:" + address))
+                    await asyncio.to_thread(store.reserve, bucket, 6)
+                else:
+                    await asyncio.to_thread(store.reserve, access.owner)
                 run.task = asyncio.create_task(execute(run, topic, saved, parent))
             runs[rid] = run
         return {"run_id": rid, "session_id": sid}
 
     @app.post("/api/runs", status_code=202)
-    async def research(body: ResearchInput, owner=owner_dependency):
-        return await start(owner, body.request_id, body.topic)
+    async def research(body: ResearchInput, request: Request, access=access_dependency):
+        address = request.client.host if request.client else "local"
+        return await start(access, body.request_id, body.topic, address)
 
     @app.post("/api/sessions/{sid}/expand", status_code=202)
-    async def expand(sid: UUID, body: ExpandInput, owner=owner_dependency):
-        return await start(owner, body.request_id, "", str(sid), body.node_id)
+    async def expand(sid: UUID, body: ExpandInput, request: Request, access=access_dependency):
+        address = request.client.host if request.client else "local"
+        return await start(access, body.request_id, "", address, str(sid), body.node_id)
 
-    def owned_run(rid, owner):
+    def owned_run(rid, access):
         run = runs.get(str(rid))
-        if not run or run.owner != owner:
+        if not run or run.access != access:
             raise KeyError(rid)
         return run
 
     @app.delete("/api/runs/{rid}", status_code=204)
-    async def cancel(rid: UUID, owner=owner_dependency):
-        run = owned_run(rid, owner)
+    async def cancel(rid: UUID, access=access_dependency):
+        run = owned_run(rid, access)
         if run.task and not run.ended and not run.committing:
             run.task.cancel()
             await asyncio.gather(run.task, return_exceptions=True)
@@ -277,8 +355,8 @@ def create_app(config=None):
                 run.ended = time.monotonic()
 
     @app.get("/api/runs/{rid}/events")
-    async def events(rid: UUID, owner=owner_dependency, last_event_id: int = Header(default=0, ge=0)):
-        run = owned_run(rid, owner)
+    async def events(rid: UUID, access=access_dependency, last_event_id: int = Header(default=0, ge=0)):
+        run = owned_run(rid, access)
 
         async def stream():
             index = last_event_id

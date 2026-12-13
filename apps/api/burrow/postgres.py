@@ -132,12 +132,12 @@ class PostgresStore:
                 )
             )
 
-    def reserve(self, owner):
+    def reserve(self, owner, cap=40):
         with self.transaction(owner) as db:
-            for bucket, cap in [("global", 200), (owner, 40)]:
+            for bucket, limit in [("global", 200), (owner, cap)]:
                 row = db.execute(
                     "insert into usage(bucket,operations) values(%s,1) on conflict(bucket,day) do update set operations=usage.operations+1 where usage.operations<%s returning operations",
-                    (bucket, cap),
+                    (bucket, limit),
                 ).fetchone()
                 if not row:
                     raise Limit()

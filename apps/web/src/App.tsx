@@ -4,12 +4,12 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Bookmark,
   Check,
   ChevronRight,
   CircleHelp,
   Compass,
   Copy,
-  FolderOpen,
   GitFork,
   Library,
   Link2,
@@ -22,21 +22,31 @@ import {
   Share2,
   X,
 } from "lucide-react";
-import { auth, call, research, usesAuth } from "./api";
+import { auth, call, guestHeaders, research, usesAuth } from "./api";
 import { KnowledgeMap, ConceptList } from "./Map";
 import { Inspector } from "./Inspector";
 import type { Entry, Graph, Session } from "./types";
 import example from "./example.json";
 
-type Panel = "new" | "library" | "share" | "help" | "account" | null;
+type Panel = "new" | "library" | "share" | "help" | "account" | "save" | null;
 const sample: Graph = example;
 const remembered = "burrow.last.v1";
+const lastGuest = "burrow.last-guest.v1";
+const pendingSave = "burrow.pending-save.v1";
 const shareMatch = location.hash.match(
   /^#share\/([0-9a-f-]{36})\/([\w-]{32,64})$/,
 );
 const demo =
   import.meta.env.VITE_PUBLIC_DEMO === "1" || location.pathname === "/demo";
 const readonly = !demo && Boolean(shareMatch);
+
+function saveMap(id: string) {
+  return call<Session>("/sessions/" + id + "/save", {
+    method: "POST",
+    headers: guestHeaders(),
+  });
+}
+
 function Dialog({
   title,
   children,
@@ -77,6 +87,7 @@ function Dialog({
 }
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
+  const [guestMap, setGuestMap] = useState(false);
   const [partial, setPartial] = useState<Graph | null>(null);
   const [selection, setSelection] = useState("webb");
   const [panel, setPanel] = useState<Panel>(null);
@@ -92,6 +103,8 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [sharedReady, setSharedReady] = useState(!readonly);
   const [libraryLoading, setLibraryLoading] = useState(false);
+  const [sendingLink, setSendingLink] = useState(false);
+  const [saving, setSaving] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const active = useRef(false);
   const [demoGraph, setDemoGraph] = useState<Graph>(sample);
@@ -100,11 +113,19 @@ export default function App() {
   const sourceCount = new Set(Object.values(graph.sources).map((p) => p.url))
     .size;
 
-  function adopt(s: Session, focus?: string) {
+  function adopt(s: Session, focus?: string, guest = false) {
     setSession(s);
+    setGuestMap(guest);
     setSelection(focus || s.graph.nodes[0].id);
     setPartial(null);
-    if (!readonly) localStorage.setItem(remembered, s.id);
+    if (readonly) return;
+    if (guest) {
+      localStorage.setItem(lastGuest, s.id);
+    } else {
+      localStorage.removeItem(lastGuest);
+      localStorage.removeItem(pendingSave);
+      localStorage.setItem(remembered, s.id);
+    }
   }
   useEffect(() => {
     let mounted = true;
@@ -128,11 +149,39 @@ export default function App() {
           if (mounted) setUser(s?.user.email || "");
         });
         unsubscribe = () => data.subscription.unsubscribe();
+        const { data: current } = await a.getSession();
+        const guestId = localStorage.getItem(lastGuest);
+        const signedInEmail = current.session?.user.email?.toLowerCase();
+        if (guestId) {
+          const shouldSave =
+            signedInEmail &&
+            localStorage.getItem(pendingSave) === guestId + ":" + signedInEmail;
+          if (shouldSave) {
+            try {
+              const saved = await saveMap(guestId);
+              if (mounted && !active.current) {
+                adopt(saved);
+                setNotice("Map saved to your library.");
+              }
+              return;
+            } catch (err) {
+              if (mounted) setError((err as Error).message);
+            }
+          }
+          const temporary = await call<Session>(
+            "/sessions/" + guestId,
+            {},
+            true,
+          );
+          if (mounted && !active.current) adopt(temporary, undefined, true);
+          return;
+        }
+        if (!current.session) return;
       }
       const id = localStorage.getItem(remembered);
       if (id) {
         const s = await call<Session>("/sessions/" + id);
-        if (mounted) adopt(s);
+        if (mounted && !active.current) adopt(s);
       }
     }
     init().catch((err) => {
@@ -149,20 +198,13 @@ export default function App() {
     setNotice("");
     setCopied(false);
     setPanel(p);
-    if (p === "library") {
+    if (p === "library" && (!usesAuth || user)) {
       setLibraryLoading(true);
       call<Entry[]>("/sessions")
         .then(setEntries)
         .catch((e) => setError(e.message))
         .finally(() => setLibraryLoading(false));
     }
-  }
-  function allowResearch() {
-    if (usesAuth && !user) {
-      openPanel("account");
-      return false;
-    }
-    return true;
   }
   async function work(fn: (signal: AbortSignal) => Promise<void>) {
     if (active.current) return;
@@ -189,7 +231,8 @@ export default function App() {
     }
   }
   function start(value: string) {
-    if (!allowResearch() || value.trim().length < 2) return;
+    if (value.trim().length < 2) return;
+    const guest = usesAuth && !user;
     setPanel(null);
     setView("map");
     setTopic("");
@@ -201,11 +244,14 @@ export default function App() {
           setBusy,
           signal,
           setPartial,
+          guest,
         ),
+        undefined,
+        guest,
       ),
     );
   }
-  async function ensureSession(signal: AbortSignal) {
+  async function ensureSession(signal: AbortSignal, guest = false) {
     if (session) return session;
     const s = await research(
       "/runs",
@@ -213,8 +259,9 @@ export default function App() {
       setBusy,
       signal,
       setPartial,
+      guest,
     );
-    adopt(s, selection);
+    adopt(s, selection, guest);
     return s;
   }
   function expand() {
@@ -251,17 +298,18 @@ export default function App() {
       });
       return;
     }
-    if (!allowResearch()) return;
+    const guest = guestMap || (usesAuth && !user);
     void work(async (signal) => {
-      const s = await ensureSession(signal);
+      const s = await ensureSession(signal, guest);
       const result = await research(
         "/sessions/" + s.id + "/expand",
         { node_id: node.id },
         setBusy,
         signal,
         setPartial,
+        guest,
       );
-      adopt(result, node.id);
+      adopt(result, node.id, guest);
       const added = result.graph.nodes.length - s.graph.nodes.length;
       setNotice(
         added
@@ -271,7 +319,6 @@ export default function App() {
     });
   }
   function share() {
-    if (!allowResearch()) return;
     openPanel("share");
     setLink(
       session?.share_key
@@ -306,17 +353,49 @@ export default function App() {
   }
   async function signIn(e: FormEvent) {
     e.preventDefault();
+    if (sendingLink) return;
+    setError("");
+    setNotice("");
+    setSendingLink(true);
+    const forMap = panel === "save" && guestMap ? session : null;
+    const address = email.trim().toLowerCase();
     try {
       const { error } = await (
         await auth()
       ).auth.signInWithOtp({
-        email,
+        email: address,
         options: { emailRedirectTo: location.origin },
       });
       if (error) throw error;
-      setNotice("Check your email for your sign-in link.");
+      if (forMap) localStorage.setItem(pendingSave, forMap.id + ":" + address);
+      setNotice(
+        forMap
+          ? "Open the link in this browser to save your map."
+          : "Check your email for your sign-in link.",
+      );
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setSendingLink(false);
+    }
+  }
+  async function saveGuestMap() {
+    if (!session || !guestMap || saving) return;
+    if (!user) {
+      openPanel("save");
+      return;
+    }
+    setError("");
+    setNotice("");
+    setSaving(true);
+    try {
+      adopt(await saveMap(session.id), selection);
+      setPanel(null);
+      setNotice("Map saved to your library.");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
     }
   }
   const alert = error ? (
@@ -330,23 +409,25 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Burrow home">
-          <img src="/burrow.svg" alt="" />
-          Burrow
+        <a
+          className="brand"
+          href={demo ? "/demo" : "/"}
+          aria-label="Burrow home"
+        >
+          BURROW
         </a>
-        <span className="brand-line" />
-        <nav aria-label="Workspace">
-          <button className="nav-active" onClick={() => setPanel(null)}>
-            <Compass />
-            Workspace
-          </button>
-          {!readonly && !demo && (
-            <button disabled={!!busy} onClick={() => openPanel("library")}>
+        {!readonly && !demo && (
+          <nav aria-label="Workspace">
+            <button
+              aria-label="Library"
+              disabled={!!busy || saving}
+              onClick={() => openPanel("library")}
+            >
               <Library />
-              Library
+              <span>Library</span>
             </button>
-          )}
-        </nav>
+          </nav>
+        )}
         <div className="top-actions">
           {demo && (
             <button
@@ -375,7 +456,7 @@ export default function App() {
           {!readonly && !demo && (
             <button
               className="dark new"
-              disabled={!!busy}
+              disabled={!!busy || saving}
               onClick={() => openPanel("new")}
             >
               <Plus size={17} />
@@ -389,16 +470,9 @@ export default function App() {
           <main className="workspace">
             <div className="workspace-heading">
               <div>
-                <div className="crumb">
-                  <FolderOpen size={14} />
-                  {demo
-                    ? "Public demo"
-                    : readonly
-                      ? "Shared library"
-                      : "Workspace"}
-                  <ChevronRight size={12} />
-                  {session ? "Research session" : "Field collection"}
-                </div>
+                {(demo || readonly) && (
+                  <div className="crumb">{demo ? "Demo" : "Shared map"}</div>
+                )}
                 <h1>{graph.title}</h1>
                 <div className="metadata">
                   <span>
@@ -411,19 +485,30 @@ export default function App() {
                     {sourceCount} sources
                   </span>
                   <i />
-                  <span className="privacy">
-                    <span className="status-dot" />
+                  <span>
                     {readonly
                       ? "Shared view"
-                      : session
-                        ? session.share_key
-                          ? "Link sharing on"
-                          : "Saved to library"
-                        : "Curated example"}
+                      : guestMap
+                        ? "Unsaved map"
+                        : session
+                          ? session.share_key
+                            ? "Link sharing on"
+                            : "Saved to library"
+                          : "Curated example"}
                   </span>
                 </div>
               </div>
-              {!readonly && !demo && (
+              {!readonly && !demo && guestMap && (
+                <button
+                  className="dark save-button"
+                  disabled={!!busy || saving}
+                  onClick={saveGuestMap}
+                >
+                  <Bookmark size={16} />
+                  {saving ? "Saving…" : user ? "Save map" : "Sign in to save"}
+                </button>
+              )}
+              {!readonly && !demo && !guestMap && (!usesAuth || user) && (
                 <button
                   className="share-button"
                   disabled={!!busy}
@@ -514,7 +599,7 @@ export default function App() {
                 node={node}
                 select={setSelection}
                 expand={expand}
-                pending={!!busy}
+                pending={!!busy || saving}
                 readOnly={readonly}
               />
             </section>
@@ -536,6 +621,7 @@ export default function App() {
               share: "Share this map",
               help: "Explore the workspace",
               account: "Your account",
+              save: "Save this map",
             }[panel]
           }
           close={() => setPanel(null)}
@@ -585,7 +671,12 @@ export default function App() {
           )}
           {panel === "library" && (
             <div className="history">
-              {libraryLoading ? (
+              {usesAuth && !user ? (
+                <>
+                  <p>Sign in to view your saved research.</p>
+                  <button onClick={() => openPanel("account")}>Sign in</button>
+                </>
+              ) : libraryLoading ? (
                 <p>Loading sessions…</p>
               ) : entries.length ? (
                 entries.map((s) => (
@@ -693,13 +784,32 @@ export default function App() {
               </p>
               <p>
                 <strong>Expand concept</strong> adds related research to the
-                same map. Completed maps are saved in your library.
+                same map.{" "}
+                {usesAuth
+                  ? "Sign in to keep your research in your library."
+                  : "Completed maps are saved in your library."}
               </p>
               <p>
                 The Webb example uses a curated NASA collection. New topics use
                 the source provider configured on the server.
               </p>
             </>
+          )}
+          {panel === "save" && (
+            <p>
+              {user
+                ? "Keep this map and its sources in your library."
+                : "Sign in to keep this map and its sources. You can keep exploring as a guest."}
+            </p>
+          )}
+          {panel === "save" && user && (
+            <button
+              className="dark modal-primary"
+              disabled={saving}
+              onClick={saveGuestMap}
+            >
+              {saving ? "Saving…" : "Save map"}
+            </button>
           )}
           {panel === "account" &&
             (user ? (
@@ -709,29 +819,30 @@ export default function App() {
                   onClick={async () => {
                     await (await auth()).auth.signOut();
                     localStorage.removeItem(remembered);
-                    setSession(null);
+                    if (!guestMap) setSession(null);
                     setPanel(null);
                   }}
                 >
                   Sign out
                 </button>
               </>
-            ) : (
-              <form onSubmit={signIn}>
-                <label htmlFor="email">Email address</label>
-                <input
-                  type="email"
-                  id="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <button className="dark modal-primary">
-                  <LockKeyhole size={16} />
-                  Email sign-in link
-                </button>
-              </form>
-            ))}
+            ) : null)}
+          {(panel === "save" || panel === "account") && !user && (
+            <form onSubmit={signIn}>
+              <label htmlFor="email">Email address</label>
+              <input
+                type="email"
+                id="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <button className="dark modal-primary" disabled={sendingLink}>
+                <LockKeyhole size={16} />
+                {sendingLink ? "Sending…" : "Email sign-in link"}
+              </button>
+            </form>
+          )}
           {alert}
           {notice && <p role="status">{notice}</p>}
         </Dialog>

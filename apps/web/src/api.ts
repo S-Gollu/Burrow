@@ -11,30 +11,38 @@ export function auth() {
     createClient(supabaseUrl, publishable),
   ));
 }
-async function headers(): Promise<Record<string, string>> {
+function browserToken(key: string) {
+  let token = localStorage.getItem(key);
+  if (!token) {
+    token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) =>
+      v.toString(16).padStart(2, "0"),
+    ).join("");
+    localStorage.setItem(key, token);
+  }
+  return token;
+}
+export function guestHeaders() {
+  return { "X-Burrow-Guest": browserToken("burrow.guest.v1") };
+}
+async function headers(guest: boolean): Promise<Record<string, string>> {
+  if (guest) return guestHeaders();
   if (usesAuth) {
     const { data } = await (await auth()).auth.getSession();
     return data.session
       ? { Authorization: "Bearer " + data.session.access_token }
       : {};
   }
-  let token = localStorage.getItem("burrow.local.v1");
-  if (!token) {
-    token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) =>
-      v.toString(16).padStart(2, "0"),
-    ).join("");
-    localStorage.setItem("burrow.local.v1", token);
-  }
-  return { "X-Burrow-Local": token };
+  return { "X-Burrow-Local": browserToken("burrow.local.v1") };
 }
 export async function call<T>(
   path: string,
   options: RequestInit = {},
+  guest = false,
 ): Promise<T> {
   const response = await fetch(base + "/api" + path, {
     ...options,
     headers: {
-      ...(await headers()),
+      ...(await headers(guest)),
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
     },
@@ -55,16 +63,21 @@ export async function research(
   stage: (message: string) => void,
   signal: AbortSignal,
   preview: (g: Graph) => void,
+  guest = false,
 ): Promise<Session> {
   const { run_id, session_id } = await call<{
     run_id: string;
     session_id: string;
-  }>(path, {
-    method: "POST",
-    body: JSON.stringify({ ...body, request_id: crypto.randomUUID() }),
-  });
+  }>(
+    path,
+    {
+      method: "POST",
+      body: JSON.stringify({ ...body, request_id: crypto.randomUUID() }),
+    },
+    guest,
+  );
   const cancel = () => {
-    void call("/runs/" + run_id, { method: "DELETE" }).catch(() => {});
+    void call("/runs/" + run_id, { method: "DELETE" }, guest).catch(() => {});
   };
   if (signal.aborted) {
     cancel();
@@ -77,7 +90,7 @@ export async function research(
       let response: Response;
       try {
         response = await fetch(base + "/api/runs/" + run_id + "/events", {
-          headers: { ...(await headers()), "Last-Event-ID": String(last) },
+          headers: { ...(await headers(guest)), "Last-Event-ID": String(last) },
           signal,
         });
       } catch (err) {
@@ -85,7 +98,7 @@ export async function research(
         continue;
       }
       if (response.status === 404)
-        return await call<Session>("/sessions/" + session_id);
+        return await call<Session>("/sessions/" + session_id, {}, guest);
       if (!response.ok || !response.body)
         throw new Error("The research stream is unavailable.");
       const reader = response.body
@@ -126,7 +139,9 @@ export async function research(
       }
     }
     throw new Error(
-      "The stream disconnected. Check your library for the saved session.",
+      guest
+        ? "The stream disconnected. Please retry the run."
+        : "The stream disconnected. Check your library for the saved session.",
     );
   } finally {
     signal.removeEventListener("abort", cancel);

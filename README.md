@@ -1,6 +1,6 @@
 # Burrow
 
-Burrow turns a research question into an expandable map. Select a concept to read its explanation, inspect the passage it cites, or follow that concept into another search. Completed maps go into a private library and can be shared with a revocable read-only link.
+Burrow turns a research question into an expandable map. Select a concept to read its explanation, inspect the passage it cites, or follow that concept into another search. Try a question as a guest, then sign in to keep the map in your private library and share it with a revocable read-only link.
 
 ![Burrow showing the Webb observatory map and its cited field notes](docs/workspace.png)
 
@@ -57,7 +57,7 @@ npx supabase migration up --local
 .venv/bin/python scripts/dev-supabase.py
 ```
 
-Stop an existing native Burrow web/API process before starting the authenticated one. Sign in with a test email and open the link in [Mailpit](http://127.0.0.1:54324). The launcher takes public and server-only settings from local CLI status. The local development credentials and Mailpit are intended for loopback use. `PYTHONPATH=apps/api .venv/bin/python scripts/check-local-auth.py` checks local email verification, API identity and persistence. [Schema and migrations](supabase/migrations/)
+Stop an existing native Burrow web/API process before starting the authenticated one. Start a guest map, choose **Sign in to save**, then open the link from [Mailpit](http://127.0.0.1:54324) in the browser where you ran the prompt. Guest maps use Wikipedia excerpts and stay available for 24 hours or until the API restarts. The launcher takes public and server-only settings from local CLI status. The local development credentials and Mailpit are intended for loopback use. `PYTHONPATH=apps/api .venv/bin/python scripts/check-local-auth.py` checks local email verification, API identity and persistence. [Schema and migrations](supabase/migrations/)
 
 ## Containers and monitoring
 

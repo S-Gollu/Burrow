@@ -87,11 +87,11 @@ class FileStore:
                 )
         return sorted(items, key=lambda i: i["updated"], reverse=True)[:100]
 
-    def reserve(self, owner):
+    def reserve(self, owner, cap=40):
         with self.lock:
             day = now()[:10]
             row = self._read("usage", day) or {"total": 0, "owners": {}}
-            if row["total"] >= 200 or row["owners"].get(owner, 0) >= 40:
+            if row["total"] >= 200 or row["owners"].get(owner, 0) >= cap:
                 raise Limit()
             row["total"] += 1
             row["owners"][owner] = row["owners"].get(owner, 0) + 1

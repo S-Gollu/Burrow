@@ -52,11 +52,12 @@ class Pipeline:
             or topic
         )
         key = short_id(self.config.source + "|" + normalized(query))
-        passages = await asyncio.to_thread(self.store.cached, owner, key)
+        passages = await asyncio.to_thread(self.store.cached, owner, key) if self.store else None
         metrics.CACHE.labels("hit" if passages else "miss").inc()
         if not passages:
             passages = await retrieve(self.client, self.config, query)
-            await asyncio.to_thread(self.store.cache, owner, key, passages)
+            if self.store:
+                await asyncio.to_thread(self.store.cache, owner, key, passages)
         emit("progress", {"stage": "Ranking evidence", "count": len(passages)})
         if self.ranker.path and hasattr(self.store, "semantic_rank"):
             ranked = await asyncio.to_thread(
