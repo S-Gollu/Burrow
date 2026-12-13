@@ -60,14 +60,19 @@ def test_branch_dataset_and_results():
             assert report[split]["summary"][method]["top1"] == round(hits / len(cases), 6)
 
 
-def test_local_branch_expansion(config, monkeypatch):
+@pytest.mark.parametrize(
+    ("checkpoint", "report_name"),
+    [("branch-ranker.pt", "branch-results.json"), ("wikiqa.pt", "wikiqa-results.json")],
+)
+def test_local_branch_expansion(config, monkeypatch, checkpoint, report_name):
     model_dir = ROOT / ".burrow/models"
-    weights = model_dir / "branch-ranker.pt"
+    weights = model_dir / checkpoint
     if not weights.exists() or not (model_dir / "minilm/model.safetensors").exists():
         pytest.skip("Run the optional local branch training first")
     pytest.importorskip("torch")
     settings = replace(config, model_path=str(model_dir / "minilm"), branch_model=str(weights))
-    case = json.loads(REPORT.read_text())["test"]["cases"][0]
+    report = json.loads(REPORT.with_name(report_name).read_text())
+    case = report["test"]["cases"][0]
     inputs = {k: case[k] for k in ("question", "context", "concept", "candidates")}
     headers = {"X-Burrow-Local": "a" * 64}
 
@@ -91,9 +96,23 @@ def test_local_branch_expansion(config, monkeypatch):
     with TestClient(create_app(settings)) as client:
         path = "/api/branches/compare"
         assert client.post(path, json=inputs).status_code == 401
-        invalid = {**inputs, "candidates": case["candidates"] * 3}
+        invalid = {**inputs, "candidates": case["candidates"] * 6}
         assert client.post(path, headers=headers, json=invalid).status_code == 422
-        assert client.post(path, headers=headers, json=inputs).json() == case["order"]
+        expected = {k: case["order"][k] for k in ("burrow", "minilm", "keyword")}
+        assert client.post(path, headers=headers, json=inputs).json() == expected
+        if checkpoint == "wikiqa.pt":
+            local = "/api/branches/wikiqa"
+            assert client.get(local).status_code == 401
+            cases = client.get(local, headers=headers).json()
+            assert len(cases) == report["training"]["splits"]["test"]["questions"]
+            longest = max(cases, key=lambda c: len(c["candidates"]))
+            assert (
+                client.post(path, headers=headers, json=longest).json()["burrow"]
+                == longest["order"]["burrow"]
+            )
+            for method, score in report["wikiqa"]["summary"].items():
+                hits = sum(c["order"][method][0] in c["useful"] for c in cases)
+                assert round(hits / len(cases), 6) == score["top1"]
         _, run = begin(client, headers, case["question"])
         session = finish(client, headers, run)
         root = session["graph"]["nodes"][0]

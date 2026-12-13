@@ -21,18 +21,27 @@ For a two-minute walkthrough, open [the Webb demo](http://127.0.0.1:5173/demo). 
 
 ## Compare branch rankers
 
-Choose **Compare branch rankers** on the home page to inspect the saved results. Switch between held-out topics and Webb passages, filter to **Burrow misses only**, or select a branch to read its text and compare all three ranks. This view works without model weights.
+Choose **Compare branch rankers** to see the human-judged WikiQA results alongside the synthetic and Webb transfer checks. The saved report includes aggregate scores for the previous model, MiniLM and keyword search. Individual WikiQA examples stay local to the research workspace.
 
-To train and rerank locally, use the Python and npm setup above. Run `scripts/setup-embeddings.sh` once if PyTorch and the pinned MiniLM weights are missing. With those in place, the experiment runs offline on CPU.
+Use the Python and npm setup above. Run `scripts/setup-embeddings.sh` once if PyTorch and the pinned MiniLM weights are missing. Download the [Microsoft Research WikiQA corpus](https://www.microsoft.com/en-us/download/details.aspx?id=52419) once for local research and read the included LICENSE.pdf. The trainer verifies the archive checksum.
+
+```sh
+curl -fsSL --max-time 90 --create-dirs -o .burrow/data/WikiQACorpus.zip https://download.microsoft.com/download/E/5/f/E5FCFCEE-7005-4814-853D-DAA7C66507E0/WikiQACorpus.zip
+```
+
+With the files cached, training runs offline on CPU. The first command recreates the old synthetic checkpoint for comparison and can be skipped if `.burrow/models/branch-ranker.pt` exists. The second trains a fresh network solely on human judgments.
 
 ```sh
 HF_HUB_OFFLINE=1 PYTHONPATH=apps/api .venv/bin/python benchmarks/train_branches.py
+HF_HUB_OFFLINE=1 PYTHONPATH=apps/api .venv/bin/python benchmarks/train_wikiqa.py
 scripts/dev-ranker.sh
 ```
 
 Open [Branch rankings](http://127.0.0.1:5177/?view=rankers) and choose **Edit question** to try your own wording against the same candidates. Edited questions have no relevance labels. The comparison uses local data and the local API on port 8027. This separate workspace skips hosted credentials and stores maps under `.burrow/ranker-state`. Outside the comparison page, starting live research still sends search terms to Wikipedia. Expanding a live map uses the trained ranker to select up to three new concepts. The bundled Webb demo follows its fixed graph.
 
-See [the experiment and limitations](BENCHMARKS.md#branch-ranking) and [the dataset](benchmarks/branches.json).
+See [the experiment and limitations](BENCHMARKS.md#branch-ranking) and [the split preparation code](benchmarks/wikiqa.py).
+
+With the local ranker workspace running and Playwright installed, run `BURROW_TEST_WIKIQA=1 npm test -- --grep "rerank local WikiQA"` to check live reranking on a narrow screen.
 
 ## Add semantic ranking and local inference
 

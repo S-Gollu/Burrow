@@ -4,9 +4,9 @@ cd "$(dirname "$0")/.."
 
 # This separate loopback workspace deliberately skips the project's hosted .env.
 export BURROW_EMBEDDING_PATH=.burrow/models/minilm
-export BURROW_BRANCH_MODEL=.burrow/models/branch-ranker.pt
-if [[ ! -s "$BURROW_BRANCH_MODEL" || ! -s "$BURROW_EMBEDDING_PATH/model.safetensors" ]]; then
-  echo "Train the branch ranker first. See BENCHMARKS.md."
+export BURROW_BRANCH_MODEL=.burrow/models/wikiqa.pt
+if [[ ! -s "$BURROW_BRANCH_MODEL" || ! -s "$BURROW_EMBEDDING_PATH/model.safetensors" || ! -s .burrow/data/wikiqa-test.json ]]; then
+  echo "Train the WikiQA ranker first. See BENCHMARKS.md."
   exit 1
 fi
 export BURROW_DATA=.burrow/ranker-state

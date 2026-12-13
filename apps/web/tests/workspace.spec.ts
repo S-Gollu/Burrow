@@ -6,6 +6,37 @@ const guide: Graph = JSON.parse(
   readFileSync(new URL("../src/field-guide.json", import.meta.url), "utf8"),
 );
 
+test("rerank local WikiQA examples", async ({ page }) => {
+  test.skip(
+    process.env.BURROW_TEST_WIKIQA !== "1",
+    "Requires a trained local WikiQA workspace",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?view=rankers");
+  const questions = page.getByLabel("Benchmark question");
+  await expect(questions.locator("option")).toHaveCount(237);
+  await page.getByLabel("Burrow misses only").check();
+  await expect(
+    page
+      .getByRole("region", { name: "Burrow ranking" })
+      .getByRole("button")
+      .first()
+      .getByLabel("Useful"),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit question" }).click();
+  await page
+    .getByLabel("Try a different question")
+    .fill("When did this happen?");
+  await page.getByRole("button", { name: "Rerank" }).click();
+  await expect(page.getByRole("status")).toContainText("Unlabeled results", {
+    timeout: 15000,
+  });
+  await expect(page.getByLabel("Useful", { exact: true })).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+
 test("inspect held-out rankings and Webb evidence on a narrow screen", async ({
   page,
 }) => {
@@ -14,6 +45,9 @@ test("inspect held-out rankings and Webb evidence on a narrow screen", async ({
   await expect(
     page.getByRole("table", { name: "Evaluation results" }),
   ).toContainText("MiniLM");
+  await expect(page.getByRole("table")).toContainText("Prior model");
+  await expect(page.getByRole("table")).toContainText("/ 237");
+  await page.getByRole("button", { name: "Synthetic" }).click();
   const questions = page.getByLabel("Benchmark question").locator("option");
   await expect(questions).toHaveCount(20);
   await page.getByRole("button", { name: "Show all 6" }).click();

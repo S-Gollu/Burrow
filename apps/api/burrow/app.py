@@ -8,6 +8,7 @@ import time
 from collections import deque
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
+from pathlib import Path
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 import httpx
@@ -70,7 +71,7 @@ class BranchComparison(BaseModel):
     question: str = Field(min_length=2, max_length=240)
     concept: str = Field(min_length=1, max_length=120)
     context: str = Field(min_length=1, max_length=2400)
-    candidates: list[BranchCandidate] = Field(min_length=2, max_length=12)
+    candidates: list[BranchCandidate] = Field(min_length=2, max_length=30)
 
 
 def create_app(config=None):
@@ -81,7 +82,14 @@ def create_app(config=None):
     )
     pipeline = Pipeline(cfg, store, client)
     guest_pipeline = Pipeline(
-        replace(cfg, source="wikipedia", inference="extractive", allow_paid=False, model_path=""),
+        replace(
+            cfg,
+            source="wikipedia",
+            inference="extractive",
+            allow_paid=False,
+            model_path="",
+            branch_model="",
+        ),
         None,
         client,
     )
@@ -219,6 +227,16 @@ def create_app(config=None):
 
     if pipeline.branch_model is not None:
         comparison_slots = asyncio.Semaphore(2)
+
+        @app.get("/api/branches/wikiqa")
+        def wikiqa(owner=owner_dependency):
+            # Only the local experiment serves the downloaded research examples.
+            path = Path(".burrow/data/wikiqa-test.json")
+            if not path.is_file() or not pipeline.branch_model.uses_wikiqa:
+                raise HTTPException(404, "Train the WikiQA model locally to explore its test cases.")
+            return Response(
+                path.read_bytes(), media_type="application/json", headers={"Cache-Control": "no-store"}
+            )
 
         @app.post("/api/branches/compare")
         async def compare(body: BranchComparison, owner=owner_dependency):

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -7,7 +7,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { call } from "./api";
-import report from "./branch-results.json";
+import report from "./wikiqa-results.json";
 import "./rankers.css";
 
 const methods = [
@@ -17,10 +17,16 @@ const methods = [
 ] as const;
 const live = import.meta.env.VITE_BRANCH_LAB === "1";
 const { training } = report;
-type Dataset = "test" | "webb";
+const datasets = {
+  wikiqa: "WikiQA",
+  test: "Synthetic",
+  webb: "Webb passages",
+} as const;
+type Dataset = keyof typeof datasets;
+const summaryMethods = [...methods, ["previous", "Prior model"]] as const;
 type Example =
   (typeof report.test.cases)[number] | (typeof report.webb.cases)[number];
-type Order = Example["order"];
+type Order = Omit<Example["order"], "previous">;
 type Candidate = Example["candidates"][number];
 
 function nameOf(candidate: Candidate) {
@@ -131,7 +137,8 @@ function Comparison({ example }: { example: Example }) {
     <section className="rank-example" aria-label="Branch recommendations">
       <div className="rank-context">
         <p>
-          <strong>{concept}</strong> {context}
+          <strong>{concept}</strong>{" "}
+          {context === concept ? "Wikipedia article" : context}
         </p>
         {live && !editing && (
           <button onClick={() => setEditing(true)}>Edit question</button>
@@ -172,7 +179,7 @@ function Comparison({ example }: { example: Example }) {
             <Check size={16} /> Marked useful in the dataset
           </span>
         )}
-        <button onClick={() => setAll(!all)}>
+        <button hidden={candidates.length <= 3} onClick={() => setAll(!all)}>
           {all ? "Show top 3" : "Show all " + candidates.length}
         </button>
       </div>
@@ -199,7 +206,7 @@ function Comparison({ example }: { example: Example }) {
         ))}
       </div>
       <article className="rank-evidence" aria-live="polite">
-        <h3>{nameOf(candidate)}</h3>
+        <h3>{concept === context ? candidate.title : nameOf(candidate)}</h3>
         <p>{candidate.text}</p>
         {"url" in candidate && (
           <a href={candidate.url} target="_blank" rel="noreferrer">
@@ -219,10 +226,22 @@ function Comparison({ example }: { example: Example }) {
 }
 
 export default function Rankers() {
-  const [dataset, setDataset] = useState<Dataset>("test");
+  const [dataset, setDataset] = useState<Dataset>("wikiqa");
+  const [wikiCases, setWikiCases] = useState<Example[]>([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (live) {
+      call<Example[]>("/branches/wikiqa")
+        .then(setWikiCases)
+        .catch((e) => setError(e.message));
+    }
+  }, []);
   const [index, setIndex] = useState(0);
   const [misses, setMisses] = useState(false);
-  const { cases, summary } = report[dataset];
+  const summary = report[dataset].summary;
+  const cases = dataset === "wikiqa" ? wikiCases : report[dataset].cases;
+  const count =
+    dataset === "wikiqa" ? training.splits.test.questions : cases.length;
   const missed = cases.filter(
     (row) => !row.useful.includes(row.order.burrow[0]),
   );
@@ -243,7 +262,7 @@ export default function Rankers() {
         <div className="rank-heading">
           <h1>Branch rankings</h1>
           <div className="view-switch" aria-label="Evaluation set">
-            {(["test", "webb"] as const).map((key) => (
+            {(Object.keys(datasets) as Dataset[]).map((key) => (
               <button
                 key={key}
                 aria-pressed={key === dataset}
@@ -253,15 +272,17 @@ export default function Rankers() {
                   setMisses(false);
                 }}
               >
-                {key === "test" ? "Held-out topics" : "Webb passages"}
+                {datasets[key]}
               </button>
             ))}
           </div>
         </div>
         <p className="rank-description">
-          {webb
-            ? "8 questions about Webb. Each has one reference answer among 11 NASA passages."
-            : "20 questions across 10 unseen topics. Each has two useful branches among six synthetic candidates."}
+          {dataset === "wikiqa"
+            ? `${count} real questions with ${training.splits.test.rows.toLocaleString("en-US")} human judgments. Which sentence answers the question?`
+            : webb
+              ? "8 questions about Webb. Each has one reference answer among 11 NASA passages."
+              : "20 questions across 10 synthetic topics. Each has two useful branches among six candidates."}
         </p>
         <table aria-label="Evaluation results">
           <thead>
@@ -273,7 +294,7 @@ export default function Rankers() {
             </tr>
           </thead>
           <tbody>
-            {methods.map(([key, name]) => {
+            {summaryMethods.map(([key, name]) => {
               const score = summary[key];
               return (
                 <tr key={key}>
@@ -281,7 +302,7 @@ export default function Rankers() {
                   <td>
                     <div className="rank-score">
                       <span>
-                        {Math.round(score.top1 * cases.length)} / {cases.length}
+                        {Math.round(score.top1 * count)} / {count}
                       </span>
                       <i>
                         <b style={{ width: score.top1 * 100 + "%" }} />
@@ -298,19 +319,41 @@ export default function Rankers() {
         <details>
           <summary>Training and metrics</summary>
           <p>
-            Burrow learned from {training.pairs} pairwise preferences across{" "}
-            {training.topics.train} training topics. A {training.parameters}
-            -parameter PyTorch network combines MiniLM similarity and word
-            overlap with the question, concept and source text. MiniLM stayed
-            frozen.
+            Burrow trained on{" "}
+            {training.splits.train.rows.toLocaleString("en-US")} human judgments
+            from {training.splits.train.questions} questions in{" "}
+            <a
+              href="https://aclanthology.org/D15-1237/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Microsoft WikiQA
+            </a>
+            . The prior model trained on synthetic branches. The new model
+            learns which sentence answers a question. The other two sets test
+            how that skill transfers to different tasks.
           </p>
           <p>
-            Validation on {training.topics.validation} more topics selected
-            epoch {training.epoch} of {training.loss.length}. The synthetic
-            passages and labels were generated together. The Webb check uses
-            separate source material.
+            Only questions with both relevant and irrelevant sentences qualify.
+            We kept articles and sentences separate across splits. The{" "}
+            {training.parameters}-parameter PyTorch network learned from{" "}
+            {training.pairs.toLocaleString("en-US")} pairs using frozen MiniLM
+            similarities, word overlap, length and numerical cues. Validation on{" "}
+            {training.splits.validation.questions} questions selected epoch{" "}
+            {training.epoch} of {training.loss.length}.
           </p>
           <LossChart />
+          {dataset === "wikiqa" && (
+            <p>
+              The 95% bootstrap interval for Burrow’s first-place advantage over
+              MiniLM is{" "}
+              {report.wikiqa.top1_delta_minilm_ci95
+                .map((x) => (100 * x).toFixed(1))
+                .join(" to ")}{" "}
+              percentage points. We resampled whole Wikipedia articles 10,000
+              times. This estimate applies to WikiQA sentence ranking.
+            </p>
+          )}
           <p>
             Each baseline compares the question with the candidate title and
             passage. Recall@3 counts the fraction of useful branches in the
@@ -318,51 +361,61 @@ export default function Rankers() {
             top. Higher is better for both.
           </p>
         </details>
-        <div className="rank-heading">
-          <h2>Explore a question</h2>
-          <label>
-            <input
-              type="checkbox"
-              disabled={!missed.length}
-              checked={misses}
-              onChange={(event) => {
-                setIndex(0);
-                setMisses(event.target.checked);
-              }}
-            />{" "}
-            Burrow misses only
-          </label>
-        </div>
-        <div className="rank-picker">
-          <select
-            aria-label="Benchmark question"
-            value={index}
-            onChange={(e) => setIndex(Number(e.target.value))}
-          >
-            {options.map((item, i) => (
-              <option key={item.question} value={i}>
-                {item.question}
-              </option>
-            ))}
-          </select>
-          <button
-            aria-label="Previous question"
-            onClick={() =>
-              setIndex((index + options.length - 1) % options.length)
-            }
-            disabled={options.length === 1}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <button
-            aria-label="Next question"
-            onClick={() => setIndex((index + 1) % options.length)}
-            disabled={options.length === 1}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-        <Comparison key={example.question} example={example} />
+        {!example ? (
+          <p className="rank-description" role="status">
+            {live
+              ? error || "Loading local examples…"
+              : "WikiQA examples stay on the training machine. Start the local ranker workspace to explore them, or select another set above."}
+          </p>
+        ) : (
+          <>
+            <div className="rank-heading">
+              <h2>Explore a question</h2>
+              <label>
+                <input
+                  type="checkbox"
+                  disabled={!missed.length}
+                  checked={misses}
+                  onChange={(event) => {
+                    setIndex(0);
+                    setMisses(event.target.checked);
+                  }}
+                />{" "}
+                Burrow misses only
+              </label>
+            </div>
+            <div className="rank-picker">
+              <select
+                aria-label="Benchmark question"
+                value={index}
+                onChange={(e) => setIndex(Number(e.target.value))}
+              >
+                {options.map((item, i) => (
+                  <option key={item.question} value={i}>
+                    {item.question}
+                  </option>
+                ))}
+              </select>
+              <button
+                aria-label="Previous question"
+                onClick={() =>
+                  setIndex((index + options.length - 1) % options.length)
+                }
+                disabled={options.length === 1}
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                aria-label="Next question"
+                onClick={() => setIndex((index + 1) % options.length)}
+                disabled={options.length === 1}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+            <Comparison key={dataset + example.question} example={example} />
+          </>
+        )}
       </main>
     </>
   );

@@ -86,7 +86,7 @@
   justify-content: flex-start;
 }
 .rank-score span {
-  min-width: 54px;
+  min-width: 76px;
   text-align: left;
 }
 .rank-score i {
@@ -165,6 +165,14 @@
 .rankers details p {
   max-width: 78ch;
   margin: 8px 0;
+}
+.rankers details a {
+  color: var(--green);
+  text-decoration: underline;
+}
+.rank-columns button,
+.rank-evidence p {
+  overflow-wrap: anywhere;
 }
 .rank-picker,
 .rank-example form {
@@ -279,6 +287,10 @@
   margin-top: 10px;
 }
 @media (max-width: 700px) {
+  .rankers .view-switch button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
   .rankers {
     margin-top: 20px;
   }

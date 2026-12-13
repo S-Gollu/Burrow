@@ -21,9 +21,7 @@ class Pipeline:
             self.branch_model = BranchRanker.load(Path(config.branch_model))
 
     def compare_branches(self, question, concept, context, candidates):
-        from .branches import features
-
-        inputs = features(self.ranker, question, concept, context, candidates)
+        inputs = self.branch_model.inputs(self.ranker, question, concept, context, candidates)
         return self.branch_model.compare(inputs)
 
     async def run(

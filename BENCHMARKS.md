@@ -4,6 +4,37 @@ These measurements were collected on December 12, 2026 on an Apple M5 with 24 GB
 
 ## Branch ranking
 
+### Human judgments from WikiQA
+
+The local experiment uses [Microsoft Research WikiQA](https://www.microsoft.com/en-us/download/details.aspx?id=52419). Yi Yang, Wen-tau Yih and Christopher Meek describe the Bing questions, Wikipedia sentences and crowdsourced relevance judgments in [WikiQA, EMNLP 2015](https://aclanthology.org/D15-1237/). The task is to rank sentences from a single article by how well they answer the question. Burrow uses those scores to select evidence for new branches. Whether people would choose the same branches remains an open question.
+
+The [loader](benchmarks/wikiqa.py) preserves the official split assignments. It drops groups without both labels, then removes entire overlapping groups by document ID, normalized title, question or sentence. Test has priority, followed by validation and training. A question without a correct answer cannot supply a preference pair. These measurements therefore exclude abstention and search recall.
+
+| Split | Original questions | Original judgments | Mixed labels | Overlaps removed | Questions kept | Judgments kept |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Train | 2,118 | 20,360 | 857 | 27 | 830 | 8,275 |
+| Validation | 296 | 2,733 | 122 | 2 | 120 | 1,091 |
+| Test | 633 | 6,165 | 237 | 0 | 237 | 2,341 |
+
+The [trainer](benchmarks/train_wikiqa.py) starts from random weights and uses 8,643 positive-negative pairs from training questions only. It retains the 160-parameter architecture, frozen MiniLM, training-only normalization, AdamW settings and seed from the original experiment below. It handles variable candidate counts without padding. Validation selected epoch 33 out of 53.
+
+All candidates for a WikiQA question share an article title. The model uses three cosine similarities (question to title plus sentence, question to sentence, article title to sentence), two question token overlaps, content-word coverage, log word count and a numerical answer cue. In Burrow the selected concept stands in for the article title. There is no separate parent excerpt in WikiQA, so only the old model uses that field and receives the article title there. The change in features means this comparison cannot attribute differences solely to the new labels. Candidate order is preserved for ties. No position feature is used.
+
+Follow [the local setup](README.md#compare-branch-rankers) to reproduce the [results](apps/web/src/wikiqa-results.json). The selected checkpoint is reloaded for scoring. The original checkpoint is used only for the comparison. Both are local under `.burrow/models/`. The corpus and detailed test outputs remain under `.burrow/data/`. Review the Microsoft Research Data License Agreement in the archive before reuse.
+
+| WikiQA test | Correct first | Recall@3 | nDCG@3 |
+| --- | ---: | ---: | ---: |
+| Burrow trained on WikiQA | 161/237 (67.9%) | 88.8% | 0.801 |
+| MiniLM | 142/237 (59.9%) | 85.0% | 0.753 |
+| Prior synthetic model | 121/237 (51.1%) | 79.9% | 0.682 |
+| Keyword | 65/237 (27.4%) | 55.1% | 0.436 |
+
+Burrow's top-one accuracy exceeded MiniLM by 8.0 percentage points. A paired bootstrap resampled 234 article titles with replacement 10,000 times, retaining every question within each sampled title. The 95% percentile interval for the difference was +2.9 to +13.2 percentage points. This interval describes uncertainty within the filtered WikiQA test population.
+
+The new model placed a useful branch first on 14/20 synthetic questions (82.5% recall@3, 0.773 nDCG@3), down from 17/20. It matched the previous model on 7/8 Webb questions (100% recall@3, 0.954 nDCG@3), behind MiniLM at 8/8. These are small transfer checks. The branch task spans multiple articles, and real expansion passages can be longer than WikiQA sentences.
+
+### Original synthetic experiment
+
 The task is to pick useful next concepts given an original question and a selected concept. The [synthetic dataset](benchmarks/branches.json) has 40 topics. Each pairs two distinct questions with a shared context and six candidates. Each question labels two branches useful. The 480 binary judgments were authored together with the examples by an AI assistant. No private maps or user feedback were used.
 
 The fixed topic split puts 24 topics (48 questions) in training, 6 (12) in validation and 10 (20) in testing. Each training question yields eight comparisons, one for each useful branch paired with each distractor. The [training script](benchmarks/train_branches.py) checks for repeated questions, duplicate concepts and candidate passages shared across splits.

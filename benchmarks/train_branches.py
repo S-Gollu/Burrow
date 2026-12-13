@@ -106,10 +106,11 @@ def loss(scores, comparisons):
     return F.softplus(scores[query, bad] - scores[query, good]).mean()
 
 
-def train(train_x, train_pairs, valid_x, valid_pairs):
-    model = BranchRanker()
-    model.mean.copy_(train_x.mean((0, 1)))
-    model.scale.copy_(train_x.std((0, 1)).clamp_min(1e-6))
+def train(train_x, train_pairs, valid_x, valid_pairs, schema=FEATURES):
+    model = BranchRanker(schema)
+    rows = train_x.reshape(-1, len(schema))
+    model.mean.copy_(rows.mean(0))
+    model.scale.copy_(rows.std(0).clamp_min(1e-6))
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.01, weight_decay=0.01)
     best_loss = math.inf
     best_epoch = 0
@@ -135,7 +136,7 @@ def train(train_x, train_pairs, valid_x, valid_pairs):
 
 def metrics(order, useful):
     hits = [int(i in useful) for i in order[:3]]
-    discounts = [1 / math.log2(i + 2) for i in range(3)]
+    discounts = [1 / math.log2(i + 2) for i in range(len(hits))]
     return {
         "top1": hits[0],
         "recall": sum(hits) / len(useful),
