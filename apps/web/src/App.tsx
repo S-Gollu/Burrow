@@ -106,6 +106,7 @@ export default function App() {
   const [user, setUser] = useState("");
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
+  const [branchNotice, setBranchNotice] = useState("");
   const [sharedReady, setSharedReady] = useState(!readonly);
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [sendingLink, setSendingLink] = useState(false);
@@ -222,6 +223,7 @@ export default function App() {
     if (active.current) return;
     active.current = true;
     setError("");
+    setBranchNotice("");
     setBusy("Preparing research");
     const c = new AbortController();
     controller.current = c;
@@ -290,7 +292,7 @@ export default function App() {
             Object.entries(all.sources).filter(([id]) => cited.has(id)),
           ),
         });
-        setNotice(
+        setBranchNotice(
           nodes.length > graph.nodes.length
             ? "Added related concepts from the field collection."
             : "All available connections for this concept are on the map.",
@@ -305,12 +307,12 @@ export default function App() {
         { node_id: node.id },
         setBusy,
         signal,
-        setPartial,
+        undefined,
         guestMap,
       );
       adopt(result, node.id, guestMap);
       const added = result.graph.nodes.length - session.graph.nodes.length;
-      setNotice(
+      setBranchNotice(
         added
           ? added + " concepts added to the map."
           : "All available connections for this concept are on the map.",
@@ -434,6 +436,7 @@ export default function App() {
                 setDemoGraph(sample);
                 setSelection("webb");
                 setNotice("");
+                setBranchNotice("");
               }}
             >
               Reset map
@@ -615,6 +618,8 @@ export default function App() {
                       <LoaderCircle className="spin" size={13} />
                       {busy}
                     </span>
+                  ) : branchNotice ? (
+                    <span role="status">{branchNotice}</span>
                   ) : (
                     <span>
                       <Compass size={13} />
@@ -723,6 +728,7 @@ export default function App() {
                           adopt(r);
                           setPanel(null);
                           setNotice("");
+                          setBranchNotice("");
                         })
                         .catch((e) => setError(e.message));
                     }}

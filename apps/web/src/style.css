@@ -177,7 +177,6 @@ button.welcome-action,
 .source-publisher,
 .relations h3,
 .canvas-footer span,
-.legend,
 .dialog-actions,
 .input-wrap,
 .evidence-link,
@@ -250,7 +249,7 @@ h1 {
   min-height: 0;
 }
 .canvas-section {
-  background: #f3f5ed;
+  background: #f6f8f2;
 }
 .canvas-toolbar,
 .inspector-bar {
@@ -308,37 +307,10 @@ h1 {
   color: #516252;
   font-size: 11px;
 }
-.legend,
 .map-controls {
   position: absolute;
   z-index: 5;
   bottom: 22px;
-}
-.legend {
-  left: 19px;
-  background: #f9fbf4ed;
-  border: 1px solid #d3dbcc;
-  border-radius: 5px;
-  padding: 6px 9px;
-  font-size: 11px;
-  gap: 6px;
-}
-.legend-root,
-.legend-node {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-}
-.legend-root {
-  background: var(--green);
-}
-.legend-node {
-  background: #dbe5cb;
-  border: 1px solid #809272;
-  margin-left: 7px;
-}
-.map-controls {
   right: 18px;
   background: #fff;
   border: 1px solid #cbd5c8;
@@ -361,79 +333,69 @@ h1 {
   font-size: 8px !important;
   color: #617361 !important;
 }
-.symbol {
+.map-concept {
   display: flex;
   align-items: center;
-  flex-direction: column;
-  text-align: center;
-  width: 156px;
+  gap: 10px;
+  width: 178px;
+  height: 47px;
+  padding: 0 12px;
   position: relative;
+  background: #fff;
+  border: 1px solid #bdcbbd;
+  border-radius: 7px;
+  color: #24392c;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 500;
 }
-.symbol .glyph {
-  width: 46px;
-  height: 46px;
-  border: 1px solid #8a9e83;
+.map-concept-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.map-concept-dot {
+  flex: 0 0 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #dfebd3;
-  display: grid;
-  place-items: center;
-  color: #3a5438;
-  box-shadow: 0 0 0 5px #f3f5ed;
+  background: #63806a;
 }
-.symbol-name {
-  max-width: 170px;
-  margin-top: 9px;
-  font-family: var(--serif);
-  font-size: 23px;
-  line-height: 1.05;
-  letter-spacing: -0.35px;
-  background: #f3f5ed;
-  padding: 0 4px 2px;
-  border-radius: 3px;
-  color: #2e4137;
+.map-concept:hover,
+.map-concept.active {
+  border-color: #42654f;
 }
-.symbol.root .glyph {
-  width: 73px;
-  height: 73px;
-  background: #224c3c;
-  border-color: #254f3c;
-  color: #ecf3d9;
-  box-shadow:
-    0 0 0 5px #e0e8d7,
-    0 0 0 6px #9db29a;
+.map-concept.active {
+  background: #e6efe1;
+  outline: 1px solid #42654f;
+  font-weight: 600;
 }
-.symbol.root .symbol-name {
-  font-size: 28px;
-  color: #173e2f;
-  max-width: 185px;
+.map-concept.root {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  font-weight: 600;
 }
-.symbol-mirrors .glyph,
-.symbol-nircam .glyph {
-  background: #f2e3cc;
-  border-color: #b49b79;
-  color: #7d5834;
+.map-concept.root .map-concept-dot {
+  background: #c1d9b2;
 }
-.symbol-orbit .glyph,
-.symbol-cliffs .glyph {
-  background: #e4e4f1;
-  border-color: #a6a2c1;
-  color: #605d81;
+.map-concept.root.active {
+  outline-offset: 3px;
 }
-.symbol.active:not(.root) .glyph {
-  outline: 2px solid var(--green);
-  outline-offset: 4px;
-}
-.symbol .react-flow__handle {
-  top: 24px;
-  left: 50%;
-  right: auto;
+.map-concept .react-flow__handle {
   opacity: 0;
   width: 1px;
   height: 1px;
   pointer-events: none;
 }
-.symbol.root .react-flow__handle {
-  top: 36px;
+.canvas .react-flow__edge-path {
+  stroke: #9bac9c;
+  stroke-width: 1.3;
+}
+.canvas .active-branch .react-flow__edge-path {
+  stroke: #537a60;
+  stroke-width: 1.8;
 }
 .react-flow__node-concept {
   cursor: pointer !important;
@@ -759,9 +721,6 @@ h1 {
     padding: 0 16px;
     gap: 14px;
   }
-  .symbol-name {
-    font-size: 25px;
-  }
   .inspector-scroll {
     padding: 16px;
   }
@@ -862,11 +821,6 @@ h1 {
   .inspector figure img {
     height: 145px;
   }
-  .legend {
-    bottom: 15px;
-    left: 9px;
-    font-size: 10px;
-  }
   .map-controls {
     bottom: 15px;
     right: 9px;
@@ -920,6 +874,6 @@ h1 {
 
 .canvas .react-flow {
   color-scheme: light;
-  --xy-background-color: #f3f5ed;
-  background: #f3f5ed;
+  --xy-background-color: #f6f8f2;
+  background: #f6f8f2;
 }

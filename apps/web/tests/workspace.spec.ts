@@ -1,4 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import type { Graph } from "../src/types";
+
+const guide: Graph = JSON.parse(
+  readFileSync(new URL("../src/field-guide.json", import.meta.url), "utf8"),
+);
 test("research, expand, inspect evidence, reopen and revoke a shared map", async ({
   page,
   browser,
@@ -94,9 +100,58 @@ test("bundled demo expands and resets without an API", async ({ page }) => {
   );
   await page.getByRole("button", { name: "Expand concept" }).click();
   await expect(page.getByText("8 concepts", { exact: true })).toBeVisible();
+  const mirror = page.locator('.react-flow__node[data-id="mirrors"]');
+  const gold = page.locator('.react-flow__node[data-id="gold"]');
+  const beryllium = page.locator('.react-flow__node[data-id="beryllium"]');
+  await expect(page.locator(".react-flow__edge.active-branch")).toHaveCount(3);
+  const branchBounds = await Promise.all(
+    [mirror, gold, beryllium].map((node) => node.boundingBox()),
+  );
+  const [parent, firstChild, secondChild] = branchBounds;
+  expect(firstChild!.x).toBeGreaterThan(parent!.x + parent!.width);
+  expect(firstChild!.x).toBeCloseTo(secondChild!.x, 0);
+  expect(firstChild!.y + firstChild!.height).toBeLessThan(secondChild!.y);
   await page.getByRole("button", { name: "Reset map" }).click();
   await expect(page.locator('.react-flow__node[data-id="gold"]')).toHaveCount(
     0,
   );
   expect(requests).toEqual([]);
+});
+
+test("cross-links stay available in the inspector", async ({ page }) => {
+  const id = "85c9e0ec-4468-46dd-a496-2bdb837c3516";
+  await page.route("**/api/shared/" + id, (route) =>
+    route.fulfill({
+      json: {
+        id,
+        graph: {
+          ...guide,
+          edges: [
+            ...guide.edges,
+            { source: "mirrors", target: "orbit", relation: "See also" },
+            { source: "nircam", target: "gold", relation: "See also" },
+          ],
+        },
+      },
+    }),
+  );
+  await page.goto("/#share/" + id + "/" + "a".repeat(32));
+  await expect(page.locator(".react-flow__edge")).toHaveCount(
+    guide.edges.length,
+  );
+  await expect
+    .poll(() =>
+      page.locator(".canvas").evaluate((canvas) => {
+        const frame = canvas.getBoundingClientRect();
+        const root = canvas
+          .querySelector(".map-concept.root")!
+          .getBoundingClientRect();
+        return root.left > frame.left && root.right < frame.right;
+      }),
+    )
+    .toBe(true);
+  await page.locator('.react-flow__node[data-id="mirrors"]').press("Enter");
+  const notes = page.getByRole("complementary", { name: "Concept inspector" });
+  await notes.getByRole("button", { name: "L2 orbit" }).click();
+  await expect(notes.getByRole("heading", { name: "L2 orbit" })).toBeVisible();
 });

@@ -23,6 +23,8 @@ For a two-minute walkthrough, open [the Webb demo](http://127.0.0.1:5173/demo). 
 
 `scripts/setup-embeddings.sh` installs PyTorch and downloads the pinned MiniLM weights. Restart `scripts/dev.sh` to enable semantic ranking automatically. Lexical ranking is available on a plain CPU installation.
 
+The backend uses PyTorch to embed the question and retrieved passages with MiniLM. Burrow ranks passages by cosine similarity and uses the same embeddings to spot near-duplicate concept labels during expansion. The Supabase guest flow uses word overlap for ranking and cited Wikipedia excerpts for the map.
+
 On an Apple Silicon Mac with a compatible macOS 15+ runtime, run `scripts/setup-metal.sh` once to install the separate vLLM environment and pinned 4-bit Qwen weights. Then run the following in separate terminals, stopping the initial dev server first.
 
 ```sh

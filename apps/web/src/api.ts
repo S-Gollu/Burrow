@@ -62,7 +62,7 @@ export async function research(
   body: object,
   stage: (message: string) => void,
   signal: AbortSignal,
-  preview: (g: Graph) => void,
+  preview: ((g: Graph) => void) | undefined,
   guest = false,
 ): Promise<Session> {
   const { run_id, session_id } = await call<{
@@ -129,7 +129,7 @@ export async function research(
             last = Number(value("id"));
             const data = JSON.parse(value("data") || "{}");
             if (event === "progress") stage(data.stage);
-            if (event === "graph") preview(data.graph);
+            if (event === "graph") preview?.(data.graph);
             if (event === "error") throw new Error(data.message);
             if (event === "complete") return data.session;
           }
