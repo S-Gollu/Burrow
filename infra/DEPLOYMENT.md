@@ -11,11 +11,15 @@ The checked-in configuration supports independent web, API and inference deploym
 
 ### Hosted Burrow database
 
+The hosted project’s Auth site URL is `http://127.0.0.1:5173` for the private workspace. Open email links on the same computer and in the same browser profile that created the guest map. The Vercel portfolio does not accept authentication callbacks.
+
 The hosted Burrow project already has the research workspace and concept provenance migrations. Supabase assigned hosted migration versions `20261213013231` and `20261213013241` when it applied the checked-in SQL through its management connector. Match by migration name when inspecting this project's history. Align the recorded versions before using a CLI push against this project so the initial statements are not replayed.
 
 ## Vercel frontend
 
-Use `apps/web` as the project root with the Vite preset, the workspace lockfile and `dist` as the output. Enable access to workspace files outside the root for npm workspaces. At build time set `VITE_API_URL` to the HTTPS API origin without `/api`, plus `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Every `VITE_` value is public. Deploy the same commit as the API. Verify sign-in, a new non-Webb map, an expansion, reload, a shared link in a separate browser and revocation. For a frontend-only demonstration, set `VITE_PUBLIC_DEMO=1` and omit the API and Auth settings.
+The portfolio project builds `apps/web` from GitHub on Node.js 24 with the Vite preset and `dist` as output. Enable access to files outside the project root. Set the install command to `cd ../.. && npm ci --include=dev --workspaces --include-workspace-root` so TypeScript and the root workspace tools are installed. The build command is `npm run build`. The public demo sets only `VITE_PUBLIC_DEMO=1` and needs no keys.
+
+For a separate full workspace, omit `VITE_PUBLIC_DEMO`. At build time set `VITE_API_URL` to the HTTPS API origin without `/api`, plus `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Every `VITE_` value is public. Deploy the same commit as the API. Verify sign-in, a new non-Webb map, an expansion, reload, a shared link in a separate browser and revocation. For a frontend-only demonstration, set `VITE_PUBLIC_DEMO=1` and omit the API and Auth settings.
 
 ## Optional NVIDIA inference host
 

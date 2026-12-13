@@ -2,6 +2,8 @@
 
 [![Burrow CI](https://github.com/S-Gollu/Burrow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/S-Gollu/Burrow/actions/workflows/ci.yml)
 
+**[Try the demo](https://burrow-research.vercel.app) · [Compare rankers](https://burrow-research.vercel.app/?view=rankers) · [Watch the 44-second walkthrough](https://burrow-research.vercel.app/walkthrough.webm)**
+
 Burrow turns a research question into an expandable map of cited concepts. Select a branch to inspect its source or search deeper. In the local ML workspace, a **PyTorch reranker** scores new evidence against the original question and the selected concept, then Burrow adds up to three new branches.
 
 On 237 held-out WikiQA questions, Burrow ranked a correct answer first **67.9%** of the time, **8.0 percentage points above MiniLM**. The model trains on CPU and runs locally without an LLM API key.
@@ -39,7 +41,9 @@ Burrow returned a correct first result on **19 more questions** than MiniLM. Res
 
 ## Explore the research map
 
-In the bundled Webb demo, expanding **Segmented mirror** reveals two branches about materials. The evidence panel links back to NASA. This curated example runs entirely in the browser. The [local ranking workspace](#compare-branch-rankers) runs the trained model on live expansions.
+The public demo runs in your browser with a curated graph and saved benchmark results. [Start the private workspace](#start-locally) to research a new topic or save maps.
+
+In the bundled Webb demo, expanding **Segmented mirror** reveals two branches about materials. The evidence panel links back to NASA. The [local ranking workspace](#compare-branch-rankers) runs the trained model on live expansions.
 
 ![Webb map with the segmented mirror expanded into gold coating and beryllium alongside NASA evidence](docs/workspace.png)
 
