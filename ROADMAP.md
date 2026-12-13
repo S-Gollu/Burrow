@@ -14,7 +14,7 @@
 ## Launch sequence
 
 1. **Broaden acceptance.** Repeat the live workflow across several domains and manually assess whether the source also supports the label and relationship. Record weak examples and validate recovery from model downtime.
-2. **Shareable portfolio.** The reviewed repository is public and pushes trigger GitHub Actions. Publish the static demo if a verified zero-charge hosting option is approved. Include a tour that starts at the mirror, opens the evidence and expands into the engineering tradeoff. The interactive demo is available locally at `/demo`.
+2. **Shareable portfolio.** The README presents the WikiQA benchmark, model and training code, evaluation dashboard and a walkthrough of the Webb map. Pushes trigger GitHub Actions. The interactive demo is available locally at `/demo`. Publish the static demo if a verified zero-charge hosting option is approved.
 3. **Public research workspace.** Connect the provisioned Supabase project to an HTTPS CPU API, configure exact redirect origins and set the Vercel build settings. Run cross-account, revocation, SSE reconnect and quota checks against the deployed application. Keep commercial access disabled until the owner approves a budget and confirms provider-side limits.
 4. **NVIDIA evidence.** Start with a compatible lab or already-allocated GPU. If none is available, obtain separate budget approval for one bounded on-demand session. Run at fixed concurrency, save results, verify shutdown and remove chargeable leftovers according to the approved plan. The public CPU API can continue serving research independently.
 
