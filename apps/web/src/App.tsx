@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode, RefObject } from "react";
 import {
   ArrowRight,
@@ -62,7 +62,8 @@ function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
+  // Close before unmount so the browser can return focus to the opener.
+  useLayoutEffect(() => {
     const el = ref.current;
     el?.showModal();
     initialFocus?.current?.focus();
@@ -113,6 +114,7 @@ export default function App() {
   const [saving, setSaving] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const topicInput = useRef<HTMLInputElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
   const active = useRef(false);
   const [demoGraph, setDemoGraph] = useState<Graph>(sample);
   const graph = demo ? demoGraph : partial || session?.graph;
@@ -449,7 +451,11 @@ export default function App() {
             </button>
           )}
           {usesAuth && canResearch && (
-            <button onClick={() => openPanel("account")}>
+            <button
+              className="account-button"
+              aria-haspopup="dialog"
+              onClick={() => openPanel("account")}
+            >
               {user ? "Account" : "Sign in"}
             </button>
           )}
@@ -693,12 +699,18 @@ export default function App() {
               library: "Past holes",
               share: "Share this map",
               help: "Explore the workspace",
-              account: "Your account",
+              account: user ? "Your account" : "Sign in",
               save: "Save this map",
             }[panel]
           }
           close={() => setPanel(null)}
-          initialFocus={panel === "new" ? topicInput : undefined}
+          initialFocus={
+            panel === "new"
+              ? topicInput
+              : panel === "account" || panel === "save"
+                ? emailInput
+                : undefined
+          }
         >
           {panel === "new" && (
             <form
@@ -902,6 +914,8 @@ export default function App() {
               <input
                 type="email"
                 id="email"
+                ref={emailInput}
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

@@ -104,6 +104,15 @@ button.dark {
   margin-left: auto;
   gap: 20px;
 }
+.account-button {
+  color: var(--green);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.account-button:hover {
+  background: #edf3e9;
+  border-color: var(--green);
+}
 .help {
   color: #5f6c61;
 }
@@ -264,6 +273,7 @@ h1 {
   align-self: flex-end;
   font-size: 13px;
 }
+.account-button,
 .share-button {
   border: 1px solid #c8d2c7;
   background: #fff;
@@ -784,6 +794,9 @@ h1 {
   }
   .top-actions {
     gap: 6px;
+  }
+  .account-button {
+    padding: 7px 9px;
   }
   .topbar .new {
     padding: 7px 9px;

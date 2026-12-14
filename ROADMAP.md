@@ -2,6 +2,7 @@
 
 ## Portfolio release · December 13, 2026
 
+- The private workspace has an outlined **Sign in** button that focuses the email field and changes to **Account** after sign-in. The public demo stays account-free.
 - The private workspace detects a trained WikiQA checkpoint for both guest and signed-in expansions. Public deployments reject that checkpoint. MiniLM and keyword search still work without a trained ranker.
 - Two local Supabase email accounts verified saving a guest map, isolation, readback after an API restart, sharing and revocation. The hosted Auth site URL now points to the private workspace on port 5173. The hosted email flow still needs a real user.
 - The [public demo](https://burrow-research.vercel.app) links the map, aggregate results, training curve and GitHub. Browser checks exercised evidence, expansion and reset at 320, 390 and 1,440 pixels. A captioned walkthrough covers the map and both evaluation outcomes.
